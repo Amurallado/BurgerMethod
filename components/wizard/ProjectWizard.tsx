@@ -5,6 +5,22 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { ProjectData } from "@/lib/types";
 import { parseObsidian, generateObsidianMarkdown } from "@/lib/exporters";
+import { Plus, ChevronRight, ChevronLeft, Check, Sparkles, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+type SmartGoal = {
+  s: string;
+  m: string;
+  a: string;
+  r: string;
+  t: string;
+};
 
 export default function ProjectWizard() {
   const router = useRouter();
