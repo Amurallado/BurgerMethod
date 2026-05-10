@@ -5,19 +5,19 @@ import { Project, SmartGoal } from "@/lib/types";
 import { ShieldCheck, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 
-interface EcosystemViewProps {
+interface ProjectExplorerProps {
   projects: Project[];
   goals: SmartGoal[];
   activeDays: number;
   effortDensity: number;
 }
 
-export default function EcosystemView({
+export default function ProjectExplorer({
   projects,
   goals,
   activeDays,
   effortDensity,
-}: EcosystemViewProps) {
+}: ProjectExplorerProps) {
   return (
     <div className="flex flex-col gap-48">
       {/* Resilience Stats */}

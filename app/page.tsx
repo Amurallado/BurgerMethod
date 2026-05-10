@@ -5,8 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { Project } from "@/lib/types";
 import { ProjectCard } from "@/components/explorer/ProjectCard";
 import { FocusTimer } from "@/components/focus/FocusTimer";
-import EcosystemView from "@/components/explorer/EcosystemView";
-import { Auth } from "@/components/auth/Auth";
+import ProjectExplorer from "@/components/explorer/ProjectExplorer";
+import { UserAuthForm } from "@/components/auth/UserAuthForm";
 import { calculateResilienceMetrics } from "@/lib/metrics";
 import { Plus, LogOut, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -131,11 +131,10 @@ export default function Home() {
           transition={{ delay: 0.2 }}
           className="flex items-center gap-12"
         >
-          <Link 
-            href="/new-project"
+          <Link
+            href="/create"
             className="flex items-center gap-8 bg-ink-900 text-white hover:bg-ink-900/90 px-24 py-12 rounded-pill transition-all hover:scale-105 active:scale-95 group"
-          >
-            <span className="font-bold">Plant Seed</span>
+          >            <span className="font-bold">Plant Seed</span>
             <ArrowUpRight size={18} className="text-accent group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </Link>
           {!isPreview && (
@@ -179,7 +178,7 @@ export default function Home() {
             <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-ink-400">
               Ecosystem Health
             </h2>
-            <EcosystemView 
+            <ProjectExplorer 
               projects={projects} 
               goals={projects.flatMap(p => p.smart_goals || [])}
               activeDays={metrics.activeDays} 

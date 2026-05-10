@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Loader2, Mail, Lock } from 'lucide-react';
 
-export const Auth: React.FC = () => {
+export const UserAuthForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
