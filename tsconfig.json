@@ -17,6 +17,10 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "ignoreDeprecations": "5.0",
     "plugins": [
       {
         "name": "next"

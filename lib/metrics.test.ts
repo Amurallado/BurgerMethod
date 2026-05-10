@@ -1,36 +1,26 @@
-import { describe, it, expect } from 'vitest';
-import { calculateResilienceMetrics } from './metrics';
+import { expect, test, describe } from "vitest";
+import { calculateResilience } from "./metrics";
+import { FocusSession } from "./types";
 
-describe('calculateResilienceMetrics', () => {
-  it('calculates total active days and effort density correctly', () => {
-    const projects = [
-      { 
-        created_at: '2026-05-01T00:00:00Z', 
-        smart_goals: [
-          { 
-            focus_sessions: [
-              { duration: 30, completed_at: '2026-05-01T10:00:00Z' },
-              { duration: 30, completed_at: '2026-05-02T10:00:00Z' }
-            ] 
-          }
-        ]
-      }
+describe("calculateResilience", () => {
+  test("calculates active days and effort density correctly", () => {
+    const sessions: FocusSession[] = [
+      { id: "1", goal_id: "g1", duration: 1800, completed_at: "2026-05-10T10:00:00Z" }, // 30m
+      { id: "2", goal_id: "g1", duration: 1800, completed_at: "2026-05-10T11:00:00Z" }, // 30m
+      { id: "3", goal_id: "g2", duration: 3600, completed_at: "2026-05-09T10:00:00Z" }, // 60m
     ];
-    // Mock today as 2026-05-10
-    const today = new Date('2026-05-10T00:00:00Z');
-    
-    const result = calculateResilienceMetrics(projects as any, today);
-    
-    // 2 unique days (May 1 and May 2)
-    expect(result.activeDays).toBe(2);
-    // 60 total mins / 10 days (May 1 to May 10 inclusive) = 6
-    expect(result.effortDensity).toBe(6);
+
+    const metrics = calculateResilience(sessions);
+
+    // Active days: May 9 and May 10
+    expect(metrics.activeDays).toBe(2);
+    // Total hours: (30+30+60) / 60 = 2 hours. Density = 2 / 2 = 1.0
+    expect(metrics.effortDensity).toBe(1.0);
   });
 
-  it('handles empty projects array', () => {
-    const today = new Date('2026-05-10T00:00:00Z');
-    const result = calculateResilienceMetrics([], today);
-    expect(result.activeDays).toBe(0);
-    expect(result.effortDensity).toBe(0);
+  test("handles empty sessions", () => {
+    const metrics = calculateResilience([]);
+    expect(metrics.activeDays).toBe(0);
+    expect(metrics.effortDensity).toBe(0);
   });
 });

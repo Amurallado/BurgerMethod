@@ -5,12 +5,13 @@ import { supabase } from "@/lib/supabase";
 import { Project } from "@/lib/types";
 import { ProjectCard } from "@/components/explorer/ProjectCard";
 import { FocusTimer } from "@/components/focus/FocusTimer";
-import { EcosystemView } from "@/components/explorer/EcosystemView";
+import EcosystemView from "@/components/explorer/EcosystemView";
 import { Auth } from "@/components/auth/Auth";
 import { calculateResilienceMetrics } from "@/lib/metrics";
-import { Plus, LogOut } from "lucide-react";
+import { Plus, LogOut, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { User } from "@supabase/supabase-js";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -22,24 +23,45 @@ export default function Home() {
       const { data: { user: currentUser } } = await supabase.auth.getUser();
       setUser(currentUser);
       
-      if (!currentUser) {
-        setLoading(false);
-        return;
-      }
-
       setLoading(true);
-      const { data, error } = await supabase
-        .from("projects")
-        .select(`
-          *,
-          smart_goals (*, focus_sessions (*))
-        `)
-        .eq("user_id", currentUser.id)
-        .order('created_at', { ascending: false });
+      
+      if (currentUser) {
+        const { data, error } = await supabase
+          .from("projects")
+          .select(`
+            *,
+            smart_goals (*, focus_sessions (*))
+          `)
+          .eq("user_id", currentUser.id)
+          .order('created_at', { ascending: false });
 
-      if (data) {
-        setProjects(data);
+        if (data && data.length > 0) {
+          setProjects(data);
+          setLoading(false);
+          return;
+        }
       }
+
+      // Fallback/Dummy data for preview
+      setProjects([
+        {
+          id: "d1",
+          title: "Sample Project: Growing",
+          context_que: "Exploring the app",
+          smart_goals: [
+            { id: "g1", s: "Complete Tutorial", status: "completed", focus_sessions: [{ duration: 1500, completed_at: new Date().toISOString() }] },
+            { id: "g2", s: "First Focus Session", status: "pending", focus_sessions: [] }
+          ]
+        } as any,
+        {
+          id: "d2",
+          title: "Second Brain",
+          context_que: "Obsidian integration",
+          smart_goals: [
+            { id: "g3", s: "Export PARA", status: "pending", focus_sessions: [] }
+          ]
+        } as any
+      ]);
       setLoading(false);
     };
 
@@ -62,98 +84,108 @@ export default function Home() {
   };
 
   const metrics = calculateResilienceMetrics(projects);
+  const isPreview = !user;
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-near-black text-white p-32 flex items-center justify-center">
-        <div className="animate-pulse text-future-purple font-bold text-2xl tracking-tighter">
-          Resonating Ecosystem...
-        </div>
-      </main>
-    );
-  }
-
-  if (!user) {
-    return (
-      <main className="min-h-screen bg-near-black text-white p-32 flex flex-col items-center justify-center gap-64">
-        <h1 className="text-6xl font-black tracking-tighter text-future-purple">
-          The Pulse
-        </h1>
-        <Auth />
+      <main className="min-h-[100dvh] bg-base-200 flex items-center justify-center p-32">
+        <motion.div 
+          animate={{ opacity: [0.4, 1, 0.4] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          className="text-accent font-black text-4xl tracking-tighter"
+        >
+          Resonating...
+        </motion.div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-near-black text-white p-32 flex flex-col gap-64">
+    <main className="min-h-[100dvh] bg-base-200 text-ink-900 p-24 md:p-64 max-w-[1400px] mx-auto flex flex-col gap-64">
       <FocusTimer />
 
-      <header className="flex justify-between items-center">
-        <div className="flex flex-col gap-8">
-          <h1 className="text-5xl font-black tracking-tighter text-future-purple">
-            The Pulse
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-32">
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex flex-col gap-8"
+        >
+          <h1 className="text-6xl md:text-8xl font-black leading-none tracking-tight">
+            The Pulse<span className="text-accent">.</span>
           </h1>
-          <p className="text-white/50 text-lg">
-            Welcome back, {user.email?.split('@')[0]}
-          </p>
-        </div>
+          <div className="flex items-center gap-12">
+            <p className="text-ink-600 font-medium">
+              {isPreview ? "Exploration Mode" : user.email?.split('@')[0]}
+            </p>
+            {isPreview && (
+              <span className="bg-accent/10 text-accent text-[10px] font-bold uppercase tracking-widest px-8 py-2 rounded-full">
+                Preview
+              </span>
+            )}
+          </div>
+        </motion.div>
 
-        <div className="flex items-center gap-16">
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="flex items-center gap-12"
+        >
           <Link 
             href="/new-project"
-            className="flex items-center gap-12 bg-white/5 hover:bg-white/10 border border-white/10 px-32 py-16 rounded-pill transition-all hover:scale-105 active:scale-95"
+            className="flex items-center gap-8 bg-ink-900 text-white hover:bg-ink-900/90 px-24 py-12 rounded-pill transition-all hover:scale-105 active:scale-95 group"
           >
-            <Plus size={20} className="text-future-purple" />
-            <span className="font-bold">New Project</span>
+            <span className="font-bold">Plant Seed</span>
+            <ArrowUpRight size={18} className="text-accent group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </Link>
-          <button 
-            onClick={handleLogout}
-            className="p-16 rounded-full bg-white/5 hover:bg-white/10 text-white/40 hover:text-red-400 transition-all"
-            title="Sign Out"
-          >
-            <LogOut size={20} />
-          </button>
-        </div>
+          {!isPreview && (
+            <button 
+              onClick={handleLogout}
+              className="p-12 rounded-full bg-white border border-base-300 text-ink-400 hover:text-red-500 transition-all hover:border-red-500/20"
+            >
+              <LogOut size={20} />
+            </button>
+          )}
+        </motion.div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-64">
-        <section className="lg:col-span-2 flex flex-col gap-32">
-          <h2 className="text-2xl font-bold tracking-tight text-white/80 uppercase">
-            Projects
-          </h2>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-64 items-start">
+        <section className="flex flex-col gap-40">
+          <div className="flex items-center gap-16 border-b border-base-300 pb-16">
+            <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-ink-400">
+              Active Forests
+            </h2>
+            <div className="h-px flex-1 bg-base-300" />
+          </div>
 
-          {loading ? (
-            <div className="flex justify-center py-128">
-              <div className="animate-pulse text-future-purple font-bold">Resonating...</div>
-            </div>
-          ) : projects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-32">
-              {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-24">
+            <AnimatePresence mode="popLayout">
+              {projects.map((project, idx) => (
+                <motion.div
+                  key={project.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 * idx }}
+                >
+                  <ProjectCard project={project} />
+                </motion.div>
               ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-32 py-128 border-2 border-dashed border-white/5 rounded-card">
-              <p className="text-white/30 italic text-lg">No projects have been planted yet.</p>
-              <Link 
-                href="/new-project"
-                className="bg-future-purple px-32 py-16 rounded-pill font-bold hover:bg-future-purple/80 transition-all"
-              >
-                Plant Your First Seed
-              </Link>
-            </div>
-          )}
+            </AnimatePresence>
+          </div>
         </section>
 
-        <aside className="flex flex-col gap-32">
-          <h2 className="text-2xl font-bold tracking-tight text-white/80 uppercase">
-            Ecosystem
-          </h2>
-          <EcosystemView 
-            projects={projects} 
-            activeDays={metrics.activeDays} 
-            effortDensity={metrics.effortDensity} 
-          />
+        <aside className="sticky top-64 flex flex-col gap-48">
+          <div className="flex flex-col gap-16">
+            <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-ink-400">
+              Ecosystem Health
+            </h2>
+            <EcosystemView 
+              projects={projects} 
+              goals={projects.flatMap(p => p.smart_goals || [])}
+              activeDays={metrics.activeDays} 
+              effortDensity={metrics.effortDensity} 
+            />
+          </div>
         </aside>
       </div>
     </main>
