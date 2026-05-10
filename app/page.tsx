@@ -6,33 +6,36 @@ import { Project } from "@/lib/types";
 import { ProjectCard } from "@/components/explorer/ProjectCard";
 import { FocusTimer } from "@/components/focus/FocusTimer";
 import { EcosystemView } from "@/components/explorer/EcosystemView";
+import { Auth } from "@/components/auth/Auth";
 import { calculateResilienceMetrics } from "@/lib/metrics";
-import { Plus } from "lucide-react";
+import { Plus, LogOut } from "lucide-react";
 import Link from "next/link";
+import { User } from "@supabase/supabase-js";
 
 export default function Home() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      setUser(currentUser);
+      
+      if (!currentUser) {
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
-      
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      let query = supabase
+      const { data, error } = await supabase
         .from("projects")
         .select(`
           *,
           smart_goals (*, focus_sessions (*))
-        `);
-      
-      // If we have a user, filter by user_id
-      if (user) {
-        query = query.eq("user_id", user.id);
-      }
-
-      const { data, error } = await query.order('created_at', { ascending: false });
+        `)
+        .eq("user_id", currentUser.id)
+        .order('created_at', { ascending: false });
 
       if (data) {
         setProjects(data);
@@ -41,9 +44,45 @@ export default function Home() {
     };
 
     fetchData();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchData();
+      } else {
+        setProjects([]);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+  };
+
   const metrics = calculateResilienceMetrics(projects);
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-near-black text-white p-32 flex items-center justify-center">
+        <div className="animate-pulse text-future-purple font-bold text-2xl tracking-tighter">
+          Resonating Ecosystem...
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main className="min-h-screen bg-near-black text-white p-32 flex flex-col items-center justify-center gap-64">
+        <h1 className="text-6xl font-black tracking-tighter text-future-purple">
+          The Pulse
+        </h1>
+        <Auth />
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-near-black text-white p-32 flex flex-col gap-64">
@@ -55,17 +94,26 @@ export default function Home() {
             The Pulse
           </h1>
           <p className="text-white/50 text-lg">
-            Your productivity ecosystem, active and flowing.
+            Welcome back, {user.email?.split('@')[0]}
           </p>
         </div>
 
-        <Link 
-          href="/new-project"
-          className="flex items-center gap-12 bg-white/5 hover:bg-white/10 border border-white/10 px-32 py-16 rounded-pill transition-all hover:scale-105 active:scale-95"
-        >
-          <Plus size={20} className="text-future-purple" />
-          <span className="font-bold">New Project</span>
-        </Link>
+        <div className="flex items-center gap-16">
+          <Link 
+            href="/new-project"
+            className="flex items-center gap-12 bg-white/5 hover:bg-white/10 border border-white/10 px-32 py-16 rounded-pill transition-all hover:scale-105 active:scale-95"
+          >
+            <Plus size={20} className="text-future-purple" />
+            <span className="font-bold">New Project</span>
+          </Link>
+          <button 
+            onClick={handleLogout}
+            className="p-16 rounded-full bg-white/5 hover:bg-white/10 text-white/40 hover:text-red-400 transition-all"
+            title="Sign Out"
+          >
+            <LogOut size={20} />
+          </button>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-64">
