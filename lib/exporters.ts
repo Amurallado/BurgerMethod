@@ -1,4 +1,4 @@
-import { Project, SmartGoal, FocusSession } from './types';
+import { Project, SmartGoal, FocusSession, ProjectData } from './types';
 
 /**
  * Formats a SMART goal for Todoist.
@@ -54,6 +54,43 @@ export const formatObsidian = (
   markdown += `\n---\nExported from Productivity Flow on ${date}`;
   return markdown;
 };
+
+/**
+ * Generates exact Obsidian Markdown from Hybrid Wizard data.
+ */
+export function generateObsidianMarkdown(project: ProjectData, goals: any[]): string {
+  const date = new Date().toLocaleDateString();
+  const goalsList = goals.map(g => `- [ ] ${g.s} (${g.t})`).join('\n');
+  return `### Proyecto · ${project.title}
+
+## 🎯 Intención
+${project.context_que}
+
+## 💡 Motivación
+${project.context_porque}
+
+## 🧩 Problema que resuelve
+${project.problem}
+
+## 🚫 Alcance (NO hacer)
+${project.scope_no_do}
+
+## ✅ Definición de hecho
+${project.definition_of_done}
+
+## ⏭️ Próxima acción
+${project.next_action}
+
+## 🛠️ Herramientas
+${project.tools.map(t => `- ${t}`).join('\n')}
+
+## 📅 Fecha de creación
+${date}
+
+---
+### 📝 Action Points
+${goalsList}`;
+}
 
 /**
  * Parses Obsidian Markdown back into Project and SmartGoals.
