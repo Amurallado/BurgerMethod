@@ -1,44 +1,55 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import pb from "@/lib/pocketbase";
 import { Project } from "@/lib/types";
 import { ProjectCard } from "@/components/explorer/ProjectCard";
 import { FocusTimer } from "@/components/focus/FocusTimer";
 import ProjectExplorer from "@/components/explorer/ProjectExplorer";
 import { UserAuthForm } from "@/components/auth/UserAuthForm";
 import { calculateResilienceMetrics } from "@/lib/metrics";
-import { Plus, LogOut, ArrowUpRight } from "lucide-react";
+import { LogOut, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { User } from "@supabase/supabase-js";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-      const { data: { user: currentUser } } = await supabase.auth.getUser();
+    const initAuth = async () => {
+      setLoading(true);
+      const currentUser = pb.authStore.model;
       setUser(currentUser);
       
-      setLoading(true);
-      
       if (currentUser) {
-        const { data, error } = await supabase
-          .from("projects")
-          .select(`
-            *,
-            smart_goals (*, focus_sessions (*))
-          `)
-          .eq("user_id", currentUser.id)
-          .order('created_at', { ascending: false });
+        try {
+          const records = await pb.collection("projects").getFullList({
+            sort: '-created',
+            expand: 'smart_goals_via_project.focus_sessions_via_goal',
+          });
 
-        if (data && data.length > 0) {
-          setProjects(data);
-          setLoading(false);
-          return;
+          // Map PB records to our Project type
+          const mappedProjects: Project[] = records.map(r => ({
+            id: r.id,
+            title: r.title,
+            context_que: r.context_que,
+            smart_goals: (r.expand?.smart_goals_via_project || []).map((g: any) => ({
+              id: g.id,
+              s: g.s,
+              status: g.status,
+              focus_sessions: g.expand?.focus_sessions_via_goal || []
+            }))
+          } as any));
+
+          if (mappedProjects.length > 0) {
+            setProjects(mappedProjects);
+            setLoading(false);
+            return;
+          }
+        } catch (error) {
+          console.error("Error fetching projects:", error);
         }
       }
 
@@ -65,22 +76,13 @@ export default function Home() {
       setLoading(false);
     };
 
-    fetchData();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchData();
-      } else {
-        setProjects([]);
-      }
-    });
-
-    return () => subscription.unsubscribe();
+    initAuth();
   }, []);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
+  const handleLogout = () => {
+    pb.authStore.clear();
+    setUser(null);
+    window.location.reload();
   };
 
   const metrics = calculateResilienceMetrics(projects);
@@ -88,83 +90,79 @@ export default function Home() {
 
   if (loading) {
     return (
-      <main className="min-h-[100dvh] bg-base-200 flex items-center justify-center p-32">
-        <motion.div 
-          animate={{ opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="text-accent font-black text-4xl tracking-tighter"
-        >
-          Resonating...
-        </motion.div>
+      <main className="min-h-[100dvh] bg-background flex items-center justify-center p-32">
+        <div className="text-white font-bold text-2xl tracking-tight">
+          Loading...
+        </div>
       </main>
     );
   }
 
+  if (isPreview && projects.length === 0) {
+     return (
+        <main className="min-h-[100dvh] bg-background flex items-center justify-center p-24">
+           <UserAuthForm />
+        </main>
+     )
+  }
+
   return (
-    <main className="min-h-[100dvh] bg-base-200 text-ink-900 p-24 md:p-64 max-w-[1400px] mx-auto flex flex-col gap-64">
+    <main className="min-h-[100dvh] bg-background text-foreground p-24 md:p-64 max-w-[1400px] mx-auto flex flex-col gap-48">
       <FocusTimer />
 
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-32">
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="flex flex-col gap-8"
-        >
-          <h1 className="text-6xl md:text-8xl font-black leading-none tracking-tight">
-            The Pulse<span className="text-accent">.</span>
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-24 border-b border-border pb-32">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-5xl md:text-7xl font-bold leading-none tracking-tight text-white">
+            Dashboard<span className="text-white/20">.</span>
           </h1>
           <div className="flex items-center gap-12">
-            <p className="text-ink-600 font-medium">
-              {isPreview ? "Exploration Mode" : user.email?.split('@')[0]}
+            <p className="text-neutral-500 font-medium text-sm">
+              {isPreview ? "Exploration Mode" : user.email}
             </p>
             {isPreview && (
-              <span className="bg-accent/10 text-accent text-[10px] font-bold uppercase tracking-widest px-8 py-2 rounded-full">
+              <span className="bg-white/5 border border-white/10 text-white/40 text-[10px] font-bold uppercase tracking-widest px-8 py-2 rounded-sm">
                 Preview
               </span>
             )}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex items-center gap-12"
-        >
+        <div className="flex items-center gap-8">
           <Link
             href="/create"
-            className="flex items-center gap-8 bg-ink-900 text-white hover:bg-ink-900/90 px-24 py-12 rounded-pill transition-all hover:scale-105 active:scale-95 group"
-          >            <span className="font-bold">Plant Seed</span>
-            <ArrowUpRight size={18} className="text-accent group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+            className="flex items-center gap-8 bg-white text-black hover:bg-neutral-200 px-20 py-10 rounded-sm transition-all active:scale-[0.98] group text-sm font-bold"
+          >
+            <span>New Project</span>
+            <ArrowUpRight size={16} />
           </Link>
           {!isPreview && (
             <button 
               onClick={handleLogout}
-              className="p-12 rounded-full bg-white border border-base-300 text-ink-400 hover:text-red-500 transition-all hover:border-red-500/20"
+              className="p-10 rounded-sm bg-neutral-900 border border-border text-neutral-500 hover:text-white transition-all hover:border-white/20"
             >
-              <LogOut size={20} />
+              <LogOut size={16} />
             </button>
           )}
-        </motion.div>
+        </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-64 items-start">
-        <section className="flex flex-col gap-40">
-          <div className="flex items-center gap-16 border-b border-base-300 pb-16">
-            <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-ink-400">
-              Active Forests
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-48 items-start">
+        <section className="flex flex-col gap-32">
+          <div className="flex items-center gap-16">
+            <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
+              Active Projects
             </h2>
-            <div className="h-px flex-1 bg-base-300" />
+            <div className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-24">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-20">
             <AnimatePresence mode="popLayout">
               {projects.map((project, idx) => (
                 <motion.div
                   key={project.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * idx }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2 }}
                 >
                   <ProjectCard project={project} />
                 </motion.div>
@@ -173,10 +171,10 @@ export default function Home() {
           </div>
         </section>
 
-        <aside className="sticky top-64 flex flex-col gap-48">
+        <aside className="sticky top-48 flex flex-col gap-32">
           <div className="flex flex-col gap-16">
-            <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-ink-400">
-              Ecosystem Health
+            <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
+              Health Metrics
             </h2>
             <ProjectExplorer 
               projects={projects} 

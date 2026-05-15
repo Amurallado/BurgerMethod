@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import pb from '@/lib/pocketbase';
 import { Loader2, Mail, Lock } from 'lucide-react';
 
 export const UserAuthForm: React.FC = () => {
@@ -18,13 +18,18 @@ export const UserAuthForm: React.FC = () => {
 
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({ email, password });
-        if (error) throw error;
-        setMessage({ type: 'success', text: 'Check your email for the confirmation link!' });
+        const data = {
+          email,
+          password,
+          passwordConfirm: password,
+          emailVisibility: true,
+        };
+        await pb.collection('users').create(data);
+        await pb.collection('users').authWithPassword(email, password);
+        setMessage({ type: 'success', text: 'Account created! Welcome.' });
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        // Auth state change will trigger refresh in Home
+        await pb.collection('users').authWithPassword(email, password);
+        window.location.reload(); // Refresh to update auth state in Home
       }
     } catch (error: any) {
       setMessage({ type: 'error', text: error.message });
@@ -34,41 +39,41 @@ export const UserAuthForm: React.FC = () => {
   };
 
   return (
-    <div className="bg-white/5 border border-white/10 p-48 rounded-card max-w-md w-full mx-auto flex flex-col gap-32">
-      <div className="flex flex-col gap-8 text-center">
-        <h2 className="text-3xl font-black tracking-tighter text-future-purple">
-          {isSignUp ? 'Join the Ecosystem' : 'Welcome Back'}
+    <div className="card p-32 max-w-md w-full mx-auto flex flex-col gap-24">
+      <div className="flex flex-col gap-4 text-center">
+        <h2 className="text-2xl font-bold tracking-tight text-white">
+          {isSignUp ? 'Create Account' : 'Sign In'}
         </h2>
-        <p className="text-white/40 text-sm">
-          {isSignUp ? 'Start planting your productivity seeds.' : 'Your forest is waiting for you.'}
+        <p className="text-neutral-500 text-sm">
+          {isSignUp ? 'Start your journey today.' : 'Welcome back to your dashboard.'}
         </p>
       </div>
 
-      <form onSubmit={handleAuth} className="flex flex-col gap-16">
-        <div className="space-y-4">
-          <label className="text-xs font-bold uppercase tracking-widest text-white/30">Email</label>
+      <form onSubmit={handleAuth} className="flex flex-col gap-12">
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Email Address</label>
           <div className="relative">
-            <Mail className="absolute left-16 top-1/2 -translate-y-1/2 text-white/20" size={18} />
+            <Mail className="absolute left-12 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
             <input
               type="email"
               placeholder="you@example.com"
               required
-              className="w-full bg-white/5 border border-white/10 rounded-pill px-48 py-16 text-white outline-none focus:border-future-purple/50 transition-all"
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-40 pr-12 py-10 text-white outline-none focus:border-white/20 transition-all text-sm"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="space-y-4">
-          <label className="text-xs font-bold uppercase tracking-widest text-white/30">Password</label>
+        <div className="space-y-1">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Password</label>
           <div className="relative">
-            <Lock className="absolute left-16 top-1/2 -translate-y-1/2 text-white/20" size={18} />
+            <Lock className="absolute left-12 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
             <input
               type="password"
               placeholder="••••••••"
               required
-              className="w-full bg-white/5 border border-white/10 rounded-pill px-48 py-16 text-white outline-none focus:border-future-purple/50 transition-all"
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-40 pr-12 py-10 text-white outline-none focus:border-white/20 transition-all text-sm"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -76,7 +81,7 @@ export const UserAuthForm: React.FC = () => {
         </div>
 
         {message && (
-          <p className={`text-sm ${message.type === 'error' ? 'text-red-400' : 'text-green-400'} text-center italic`}>
+          <p className={`text-xs ${message.type === 'error' ? 'text-red-400' : 'text-neutral-400'} text-center mt-4`}>
             {message.text}
           </p>
         )}
@@ -84,16 +89,16 @@ export const UserAuthForm: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="bg-future-purple hover:bg-future-purple/80 text-white font-bold py-16 rounded-pill flex items-center justify-center gap-12 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 mt-16"
+          className="bg-white hover:bg-neutral-200 text-black font-bold py-10 rounded-sm flex items-center justify-center gap-8 transition-all active:scale-[0.98] disabled:opacity-50 mt-8 text-sm"
         >
-          {loading ? <Loader2 className="animate-spin" /> : null}
+          {loading ? <Loader2 className="animate-spin" size={16} /> : null}
           {isSignUp ? 'Sign Up' : 'Sign In'}
         </button>
       </form>
 
       <button
         onClick={() => setIsSignUp(!isSignUp)}
-        className="text-white/40 text-sm hover:text-white transition-all text-center"
+        className="text-neutral-500 text-xs hover:text-white transition-all text-center"
       >
         {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
       </button>
