@@ -57,16 +57,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   };
 
   return (
-    <div className="card p-24 flex flex-col gap-24 hover:border-white/20 transition-all group">
+    <div className="card p-6 flex flex-col gap-6 hover:border-white/20 transition-all group">
       <div className="flex justify-between items-start">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-0.5">
           <h3 className="text-xl font-bold text-white tracking-tight leading-none">{project.title}</h3>
           <p className="text-neutral-500 text-xs font-medium">{project.context_que}</p>
         </div>
         <button
           onClick={handleObsidianExport}
           disabled={copyingObsidian}
-          className="flex items-center gap-6 bg-neutral-900 border border-neutral-800 hover:text-white px-12 py-6 rounded-sm text-[9px] font-bold text-neutral-500 uppercase tracking-widest transition-all disabled:opacity-50"
+          className="flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 hover:text-white px-3 py-1.5 rounded-sm text-[9px] font-bold text-neutral-500 uppercase tracking-widest transition-all disabled:opacity-50"
         >
           {copyingObsidian ? (
             <Loader2 size={10} className="animate-spin" />
@@ -79,21 +79,21 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         </button>
       </div>
       
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
         {project.smart_goals?.map((goal, idx) => (
           <div 
             key={goal.id} 
-            className="flex items-center justify-between p-12 rounded-sm bg-neutral-900/50 border border-neutral-800/50 hover:border-white/10 transition-all group/goal"
+            className="flex items-center justify-between p-3 rounded-sm bg-neutral-900/50 border border-neutral-800/50 hover:border-white/10 transition-all group/goal"
           >
-            <div className="flex flex-col pl-4">
+            <div className="flex flex-col pl-1">
               <span className="text-white font-bold text-sm tracking-tight">{goal.s || 'Untitled Goal'}</span>
               <span className="text-neutral-600 text-[8px] font-bold uppercase tracking-widest">{goal.t || 'No Deadline'}</span>
             </div>
             
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => handleTodoistExport(goal)}
-                className="p-8 rounded-sm text-neutral-600 hover:text-white transition-all"
+                className="p-2 rounded-sm text-neutral-600 hover:text-white transition-all"
                 title="Copy to Todoist"
               >
                 {copyingTodoist === goal.id ? (
@@ -105,7 +105,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
               
               <button
                 onClick={() => startTimer(goal.id)}
-                className="flex items-center gap-6 bg-white text-black px-12 py-6 rounded-sm text-[10px] font-bold hover:bg-neutral-200 transition-all active:scale-[0.98]"
+                className="flex items-center gap-1.5 bg-white text-black px-3 py-1.5 rounded-sm text-[10px] font-bold hover:bg-neutral-200 transition-all active:scale-[0.98]"
               >
                 <Play size={10} fill="currentColor" />
                 Focus
@@ -115,9 +115,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         ))}
         
         {(!project.smart_goals || project.smart_goals.length === 0) && (
-          <div className="flex flex-col items-center gap-8 py-12">
+          <div className="flex flex-col items-center gap-2 py-3">
             <p className="text-neutral-600 text-[10px] italic">No milestones defined yet.</p>
-            <button className="text-[9px] font-bold text-white uppercase tracking-widest flex items-center gap-4 hover:underline">
+            <button className="text-[9px] font-bold text-white uppercase tracking-widest flex items-center gap-1 hover:underline">
               Add Goal <ArrowRight size={10} />
             </button>
           </div>

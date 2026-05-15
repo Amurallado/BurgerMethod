@@ -107,30 +107,30 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-[100dvh] bg-background text-foreground p-24 md:p-64 max-w-[1400px] mx-auto flex flex-col gap-48">
+    <main className="min-h-dvh bg-background text-foreground p-8 md:p-20 max-w-[1500px] mx-auto flex flex-col gap-16">
       <FocusTimer />
 
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-24 border-b border-border pb-32">
-        <div className="flex flex-col gap-4">
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 border-b border-border pb-12">
+        <div className="flex flex-col gap-1">
           <h1 className="text-5xl md:text-7xl font-bold leading-none tracking-tight text-white">
             Dashboard<span className="text-white/20">.</span>
           </h1>
-          <div className="flex items-center gap-12">
+          <div className="flex items-center gap-3">
             <p className="text-neutral-500 font-medium text-sm">
               {isPreview ? "Exploration Mode" : user.email}
             </p>
             {isPreview && (
-              <span className="bg-white/5 border border-white/10 text-white/40 text-[10px] font-bold uppercase tracking-widest px-8 py-2 rounded-sm">
+              <span className="bg-white/5 border border-white/10 text-white/40 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm">
                 Preview
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-2">
           <Link
             href="/create"
-            className="flex items-center gap-8 bg-white text-black hover:bg-neutral-200 px-20 py-10 rounded-sm transition-all active:scale-[0.98] group text-sm font-bold"
+            className="flex items-center gap-2 bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-sm transition-all active:scale-[0.98] group text-sm font-bold"
           >
             <span>New Project</span>
             <ArrowUpRight size={16} />
@@ -138,7 +138,7 @@ export default function Home() {
           {!isPreview && (
             <button 
               onClick={handleLogout}
-              className="p-10 rounded-sm bg-neutral-900 border border-border text-neutral-500 hover:text-white transition-all hover:border-white/20"
+              className="p-2.5 rounded-sm bg-neutral-900 border border-border text-neutral-500 hover:text-white transition-all hover:border-white/20"
             >
               <LogOut size={16} />
             </button>
@@ -146,16 +146,16 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-48 items-start">
-        <section className="flex flex-col gap-32">
-          <div className="flex items-center gap-16">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-12 items-start">
+        <section className="flex flex-col gap-8">
+          <div className="flex items-center gap-4">
             <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
               Active Projects
             </h2>
             <div className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <AnimatePresence mode="popLayout">
               {projects.map((project, idx) => (
                 <motion.div
@@ -171,8 +171,8 @@ export default function Home() {
           </div>
         </section>
 
-        <aside className="sticky top-48 flex flex-col gap-32">
-          <div className="flex flex-col gap-16">
+        <aside className="sticky top-12 flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
             <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
               Health Metrics
             </h2>

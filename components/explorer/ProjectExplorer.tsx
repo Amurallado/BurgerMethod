@@ -19,11 +19,11 @@ export default function ProjectExplorer({
   effortDensity,
 }: ProjectExplorerProps) {
   return (
-    <div className="flex flex-col gap-32">
+    <div className="flex flex-col gap-8">
       {/* Resilience Stats */}
-      <div className="flex flex-col gap-24 border-l border-neutral-800 pl-16">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-4 text-neutral-500">
+      <div className="flex flex-col gap-6 border-l border-neutral-800 pl-4">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-1 text-neutral-500">
             <ShieldCheck size={12} />
             <span className="text-[10px] font-bold uppercase tracking-widest">Active Days</span>
           </div>
@@ -32,8 +32,8 @@ export default function ProjectExplorer({
           </p>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-4 text-neutral-500">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-1 text-neutral-500">
             <Zap size={12} />
             <span className="text-[10px] font-bold uppercase tracking-widest">Effort Density</span>
           </div>
@@ -44,8 +44,8 @@ export default function ProjectExplorer({
       </div>
 
       {/* Visualization */}
-      <div className="flex flex-col gap-12">
-        <div className="flex flex-wrap gap-8 items-end min-h-[140px] p-20 bg-neutral-900 rounded-sm border border-neutral-800">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-2 items-end min-h-[140px] p-5 bg-neutral-900 rounded-sm border border-neutral-800">
           {projects.map((project, idx) => {
             const projectGoals = goals.filter((g) => g.project_id === project.id);
             const completedCount = projectGoals.filter((g) => g.status === "completed").length;
@@ -60,7 +60,7 @@ export default function ProjectExplorer({
                 initial={{ height: 0 }}
                 animate={{ height: `${height}px` }}
                 transition={{ duration: 0.2, delay: idx * 0.02 }}
-                className="group relative w-10 flex flex-col items-center"
+                className="group relative w-2.5 flex flex-col items-center"
               >
                 <div 
                   className="w-full h-full bg-white rounded-t-sm transition-all duration-200 group-hover:scale-x-110 origin-bottom"
@@ -68,7 +68,7 @@ export default function ProjectExplorer({
                 />
                 
                 {/* Tooltip */}
-                <div className="absolute -top-24 left-1/2 -translate-x-1/2 bg-white text-black text-[8px] font-bold px-4 py-2 rounded-sm opacity-0 group-hover:opacity-100 transition-all pointer-events-none whitespace-nowrap z-20">
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-white text-black text-[8px] font-bold px-1 py-0.5 rounded-sm opacity-0 group-hover:opacity-100 transition-all pointer-events-none whitespace-nowrap z-20">
                   {project.title}
                 </div>
               </motion.div>

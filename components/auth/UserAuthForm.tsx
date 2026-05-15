@@ -39,8 +39,8 @@ export const UserAuthForm: React.FC = () => {
   };
 
   return (
-    <div className="card p-32 max-w-md w-full mx-auto flex flex-col gap-24">
-      <div className="flex flex-col gap-4 text-center">
+    <div className="card p-12 max-w-md w-full mx-auto flex flex-col gap-8">
+      <div className="flex flex-col gap-2 text-center">
         <h2 className="text-2xl font-bold tracking-tight text-white">
           {isSignUp ? 'Create Account' : 'Sign In'}
         </h2>
@@ -49,16 +49,16 @@ export const UserAuthForm: React.FC = () => {
         </p>
       </div>
 
-      <form onSubmit={handleAuth} className="flex flex-col gap-12">
+      <form onSubmit={handleAuth} className="flex flex-col gap-4">
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Email Address</label>
           <div className="relative">
-            <Mail className="absolute left-12 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
             <input
               type="email"
               placeholder="you@example.com"
               required
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-40 pr-12 py-10 text-white outline-none focus:border-white/20 transition-all text-sm"
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-11 pr-4 py-3 text-white outline-none focus:border-white/20 transition-all text-sm"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -68,12 +68,12 @@ export const UserAuthForm: React.FC = () => {
         <div className="space-y-1">
           <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Password</label>
           <div className="relative">
-            <Lock className="absolute left-12 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
             <input
               type="password"
               placeholder="••••••••"
               required
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-40 pr-12 py-10 text-white outline-none focus:border-white/20 transition-all text-sm"
+              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-11 pr-4 py-3 text-white outline-none focus:border-white/20 transition-all text-sm"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -81,7 +81,7 @@ export const UserAuthForm: React.FC = () => {
         </div>
 
         {message && (
-          <p className={`text-xs ${message.type === 'error' ? 'text-red-400' : 'text-neutral-400'} text-center mt-4`}>
+          <p className={`text-xs ${message.type === 'error' ? 'text-red-400' : 'text-neutral-400'} text-center mt-1`}>
             {message.text}
           </p>
         )}
@@ -89,7 +89,7 @@ export const UserAuthForm: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="bg-white hover:bg-neutral-200 text-black font-bold py-10 rounded-sm flex items-center justify-center gap-8 transition-all active:scale-[0.98] disabled:opacity-50 mt-8 text-sm"
+          className="bg-white hover:bg-neutral-200 text-black font-bold py-3 rounded-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 mt-3 text-sm"
         >
           {loading ? <Loader2 className="animate-spin" size={16} /> : null}
           {isSignUp ? 'Sign Up' : 'Sign In'}

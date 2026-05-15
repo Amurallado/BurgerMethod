@@ -18,11 +18,11 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    @apply antialiased selection:bg-white selection:text-black;
+    @apply antialiased selection:bg-white selection:text-black min-h-dvh;
   }
   
   h1, h2, h3, h4 {
-    @apply tracking-tight font-bold text-white;
+    @apply tracking-tight font-bold text-white text-balance;
   }
 }
 
@@ -30,8 +30,9 @@
   border: 1px solid var(--color-border);
   background-color: #0c0c0e;
   border-radius: var(--radius-card);
+  @apply overflow-hidden transition-all duration-200;
 }
 
 * {
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  @apply transition-colors duration-150;
 }
