@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui;
 
-  --color-base-100: #ffffff;
-  --color-base-200: #f4f4f5;
-  --color-base-300: #e4e4e7;
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+  --color-border: #27272a;
   
-  --color-accent: #10b981; /* Emerald 500 */
-  --color-accent-soft: rgba(16, 185, 129, 0.1);
-  
-  --color-ink-900: #09090b;
-  --color-ink-600: #52525b;
-  --color-ink-400: #a1a1aa;
+  --color-accent: #ffffff;
+  --color-accent-soft: rgba(255, 255, 255, 0.05);
 
-  --spacing-128: 128px;
-
-  --radius-sm: 8px;
-  --radius-pill: 32px;
-  --radius-card: 48px;
+  --radius-sm: 4px;
+  --radius-card: 8px;
 }
 
 @layer base {
   body {
-    @apply bg-base-200 text-ink-900 antialiased selection:bg-accent selection:text-white;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    @apply antialiased selection:bg-white selection:text-black;
   }
   
   h1, h2, h3, h4 {
-    @apply tracking-tighter font-bold;
+    @apply tracking-tight font-bold text-white;
   }
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  background-color: #0c0c0e;
+  border-radius: var(--radius-card);
 }
