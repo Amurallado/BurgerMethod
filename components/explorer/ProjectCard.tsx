@@ -5,7 +5,7 @@ import { Project, SmartGoal, FocusSession } from '@/lib/types';
 import { useTimerStore } from '@/lib/store';
 import { Play, Clipboard, FileText, Check, Loader2, ArrowRight } from 'lucide-react';
 import { copyToTodoist, copyToObsidian } from '@/lib/exporters';
-import { supabase } from '@/lib/supabase';
+import pb from '@/lib/pocketbase';
 import { motion } from "framer-motion";
 
 interface ProjectCardProps {
@@ -33,12 +33,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     const goalIds = project.smart_goals?.map(g => g.id) || [];
     let sessions: FocusSession[] = [];
     if (goalIds.length > 0) {
-      const { data } = await supabase
-        .from('focus_sessions')
-        .select('*')
-        .in('goal_id', goalIds)
-        .order('completed_at', { ascending: false });
-      if (data) sessions = data;
+      try {
+        const records = await pb.collection('focus_sessions').getFullList({
+          filter: goalIds.map(id => `goal_id="${id}"`).join(' || '),
+          sort: '-completed_at',
+        });
+        sessions = records.map(r => ({
+          id: r.id,
+          goal_id: r.goal_id,
+          duration: r.duration,
+          completed_at: r.completed_at
+        }));
+      } catch (error) {
+        console.error("Error fetching sessions:", error);
+      }
     }
     const success = await copyToObsidian(project, project.smart_goals || [], sessions);
     setCopyingObsidian(false);
@@ -49,46 +57,43 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   };
 
   return (
-    <div className="bg-white border border-base-300 p-32 rounded-card flex flex-col gap-32 hover:border-accent/20 transition-all group shadow-sm hover:shadow-xl hover:shadow-accent/5">
+    <div className="card p-24 flex flex-col gap-24 hover:border-white/20 transition-all group">
       <div className="flex justify-between items-start">
-        <div className="flex flex-col gap-4">
-          <h3 className="text-3xl font-bold text-ink-900 tracking-tight leading-none">{project.title}</h3>
-          <p className="text-ink-600 text-sm font-medium">{project.context_que}</p>
+        <div className="flex flex-col gap-1">
+          <h3 className="text-xl font-bold text-white tracking-tight leading-none">{project.title}</h3>
+          <p className="text-neutral-500 text-xs font-medium">{project.context_que}</p>
         </div>
         <button
           onClick={handleObsidianExport}
           disabled={copyingObsidian}
-          className="flex items-center gap-8 bg-base-200 hover:bg-base-300 px-16 py-8 rounded-pill text-[10px] font-bold text-ink-600 uppercase tracking-widest transition-all disabled:opacity-50"
+          className="flex items-center gap-6 bg-neutral-900 border border-neutral-800 hover:text-white px-12 py-6 rounded-sm text-[9px] font-bold text-neutral-500 uppercase tracking-widest transition-all disabled:opacity-50"
         >
           {copyingObsidian ? (
-            <Loader2 size={12} className="animate-spin" />
+            <Loader2 size={10} className="animate-spin" />
           ) : showObsidianCheck ? (
-            <Check size={12} className="text-accent" />
+            <Check size={10} className="text-white" />
           ) : (
-            <FileText size={12} className="text-accent" />
+            <FileText size={10} />
           )}
           {showObsidianCheck ? 'Copied' : 'Obsidian'}
         </button>
       </div>
       
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
         {project.smart_goals?.map((goal, idx) => (
-          <motion.div 
+          <div 
             key={goal.id} 
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 + (idx * 0.05) }}
-            className="flex items-center justify-between p-16 rounded-pill border border-base-300 hover:border-accent transition-all group/goal"
+            className="flex items-center justify-between p-12 rounded-sm bg-neutral-900/50 border border-neutral-800/50 hover:border-white/10 transition-all group/goal"
           >
-            <div className="flex flex-col pl-8">
-              <span className="text-ink-900 font-bold text-sm tracking-tight">{goal.s || 'Untitled Goal'}</span>
-              <span className="text-ink-400 text-[9px] font-mono uppercase tracking-wider">{goal.t || 'No Deadline'}</span>
+            <div className="flex flex-col pl-4">
+              <span className="text-white font-bold text-sm tracking-tight">{goal.s || 'Untitled Goal'}</span>
+              <span className="text-neutral-600 text-[8px] font-bold uppercase tracking-widest">{goal.t || 'No Deadline'}</span>
             </div>
             
-            <div className="flex items-center gap-8 pr-4">
+            <div className="flex items-center gap-4">
               <button
                 onClick={() => handleTodoistExport(goal)}
-                className="p-8 rounded-full text-ink-400 hover:text-accent hover:bg-accent-soft transition-all"
+                className="p-8 rounded-sm text-neutral-600 hover:text-white transition-all"
                 title="Copy to Todoist"
               >
                 {copyingTodoist === goal.id ? (
@@ -100,19 +105,19 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
               
               <button
                 onClick={() => startTimer(goal.id)}
-                className="flex items-center gap-8 bg-ink-900 text-white px-16 py-8 rounded-pill text-xs font-bold hover:bg-accent transition-all hover:scale-105 active:scale-95"
+                className="flex items-center gap-6 bg-white text-black px-12 py-6 rounded-sm text-[10px] font-bold hover:bg-neutral-200 transition-all active:scale-[0.98]"
               >
                 <Play size={10} fill="currentColor" />
                 Focus
               </button>
             </div>
-          </motion.div>
+          </div>
         ))}
         
         {(!project.smart_goals || project.smart_goals.length === 0) && (
-          <div className="flex flex-col items-center gap-12 py-16">
-            <p className="text-ink-400 text-xs italic">No growth points defined yet.</p>
-            <button className="text-[10px] font-bold text-accent uppercase tracking-widest flex items-center gap-4 hover:underline">
+          <div className="flex flex-col items-center gap-8 py-12">
+            <p className="text-neutral-600 text-[10px] italic">No milestones defined yet.</p>
+            <button className="text-[9px] font-bold text-white uppercase tracking-widest flex items-center gap-4 hover:underline">
               Add Goal <ArrowRight size={10} />
             </button>
           </div>
