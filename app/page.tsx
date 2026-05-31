@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import pb from "@/lib/pocketbase";
+import React from "react";
 import { Project } from "@/lib/types";
+import { useProjectStore } from "@/lib/project-store";
+import { useProfileStore } from "@/lib/profile-store";
 import { ProjectCard } from "@/components/explorer/ProjectCard";
 import { FocusTimer } from "@/components/focus/FocusTimer";
 import ProjectExplorer from "@/components/explorer/ProjectExplorer";
@@ -13,98 +14,25 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const initAuth = async () => {
-      setLoading(true);
-      const currentUser = pb.authStore.model;
-      setUser(currentUser);
-      
-      if (currentUser) {
-        try {
-          const records = await pb.collection("projects").getFullList({
-            sort: '-created',
-            expand: 'smart_goals_via_project.focus_sessions_via_goal',
-          });
-
-          // Map PB records to our Project type
-          const mappedProjects: Project[] = records.map(r => ({
-            id: r.id,
-            title: r.title,
-            context_que: r.context_que,
-            smart_goals: (r.expand?.smart_goals_via_project || []).map((g: any) => ({
-              id: g.id,
-              s: g.s,
-              status: g.status,
-              focus_sessions: g.expand?.focus_sessions_via_goal || []
-            }))
-          } as any));
-
-          if (mappedProjects.length > 0) {
-            setProjects(mappedProjects);
-            setLoading(false);
-            return;
-          }
-        } catch (error) {
-          console.error("Error fetching projects:", error);
-        }
-      }
-
-      // Fallback/Dummy data for preview
-      setProjects([
-        {
-          id: "d1",
-          title: "Sample Project: Growing",
-          context_que: "Exploring the app",
-          smart_goals: [
-            { id: "g1", s: "Complete Tutorial", status: "completed", focus_sessions: [{ duration: 1500, completed_at: new Date().toISOString() }] },
-            { id: "g2", s: "First Focus Session", status: "pending", focus_sessions: [] }
-          ]
-        } as any,
-        {
-          id: "d2",
-          title: "Second Brain",
-          context_que: "Obsidian integration",
-          smart_goals: [
-            { id: "g3", s: "Export PARA", status: "pending", focus_sessions: [] }
-          ]
-        } as any
-      ]);
-      setLoading(false);
-    };
-
-    initAuth();
-  }, []);
+  const projects = useProjectStore((state) => state.projects);
+  const profile = useProfileStore((state) => state.profile);
+  const clearProfile = useProfileStore((state) => state.clearProfile);
 
   const handleLogout = () => {
-    pb.authStore.clear();
-    setUser(null);
+    clearProfile();
     window.location.reload();
   };
 
-  const metrics = calculateResilienceMetrics(projects);
-  const isPreview = !user;
-
-  if (loading) {
+  // If no profile, show auth form
+  if (!profile) {
     return (
-      <main className="min-h-[100dvh] bg-background flex items-center justify-center p-32">
-        <div className="text-white font-bold text-2xl tracking-tight">
-          Loading...
-        </div>
+      <main className="min-h-[100dvh] bg-background flex items-center justify-center p-24">
+        <UserAuthForm />
       </main>
     );
   }
 
-  if (isPreview && projects.length === 0) {
-     return (
-        <main className="min-h-[100dvh] bg-background flex items-center justify-center p-24">
-           <UserAuthForm />
-        </main>
-     )
-  }
+  const metrics = calculateResilienceMetrics(projects);
 
   return (
     <main className="min-h-dvh bg-background text-foreground p-8 md:p-20 max-w-[1500px] mx-auto flex flex-col gap-16">
@@ -115,16 +43,9 @@ export default function Home() {
           <h1 className="text-5xl md:text-7xl font-bold leading-none tracking-tight text-white">
             Dashboard<span className="text-white/20">.</span>
           </h1>
-          <div className="flex items-center gap-3">
-            <p className="text-neutral-500 font-medium text-sm">
-              {isPreview ? "Exploration Mode" : user.email}
-            </p>
-            {isPreview && (
-              <span className="bg-white/5 border border-white/10 text-white/40 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm">
-                Preview
-              </span>
-            )}
-          </div>
+          <p className="text-neutral-500 font-medium text-sm">
+            {profile.name}
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -135,14 +56,12 @@ export default function Home() {
             <span>New Project</span>
             <ArrowUpRight size={16} />
           </Link>
-          {!isPreview && (
-            <button 
-              onClick={handleLogout}
-              className="p-2.5 rounded-sm bg-neutral-900 border border-border text-neutral-500 hover:text-white transition-all hover:border-white/20"
-            >
-              <LogOut size={16} />
-            </button>
-          )}
+          <button 
+            onClick={handleLogout}
+            className="p-2.5 rounded-sm bg-neutral-900 border border-border text-neutral-500 hover:text-white transition-all hover:border-white/20"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </header>
 
@@ -157,16 +76,33 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <AnimatePresence mode="popLayout">
-              {projects.map((project, idx) => (
+              {projects.length > 0 ? (
+                projects.map((project) => (
+                  <motion.div
+                    key={project.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <ProjectCard project={project} />
+                  </motion.div>
+                ))
+              ) : (
                 <motion.div
-                  key={project.id}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.2 }}
+                  className="md:col-span-2 flex flex-col items-center gap-4 py-16 text-center"
                 >
-                  <ProjectCard project={project} />
+                  <p className="text-neutral-600 text-sm">No projects yet. Create your first burger.</p>
+                  <Link
+                    href="/create"
+                    className="flex items-center gap-2 bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-sm transition-all active:scale-[0.98] text-sm font-bold"
+                  >
+                    <span>New Project</span>
+                    <ArrowUpRight size={16} />
+                  </Link>
                 </motion.div>
-              ))}
+              )}
             </AnimatePresence>
           </div>
         </section>

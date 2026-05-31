@@ -1,107 +1,64 @@
 "use client";
 
 import React, { useState } from 'react';
-import pb from '@/lib/pocketbase';
-import { Loader2, Mail, Lock } from 'lucide-react';
+import { useProfileStore } from '@/lib/profile-store';
+import { Loader2, User } from 'lucide-react';
 
 export const UserAuthForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [message, setMessage] = useState<{ type: 'error' | 'success', text: string } | null>(null);
+  const [name, setName] = useState('');
+  const setProfile = useProfileStore((state) => state.setProfile);
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setMessage(null);
+    if (!name.trim()) return;
 
-    try {
-      if (isSignUp) {
-        const data = {
-          email,
-          password,
-          passwordConfirm: password,
-          emailVisibility: true,
-        };
-        await pb.collection('users').create(data);
-        await pb.collection('users').authWithPassword(email, password);
-        setMessage({ type: 'success', text: 'Account created! Welcome.' });
-      } else {
-        await pb.collection('users').authWithPassword(email, password);
-        window.location.reload(); // Refresh to update auth state in Home
-      }
-    } catch (error: any) {
-      setMessage({ type: 'error', text: error.message });
-    } finally {
+    setLoading(true);
+    setProfile(name.trim());
+
+    // Small delay for visual feedback
+    setTimeout(() => {
       setLoading(false);
-    }
+      window.location.reload();
+    }, 300);
   };
 
   return (
     <div className="card p-12 max-w-md w-full mx-auto flex flex-col gap-8">
       <div className="flex flex-col gap-2 text-center">
         <h2 className="text-2xl font-bold tracking-tight text-white">
-          {isSignUp ? 'Create Account' : 'Sign In'}
+          Welcome
         </h2>
         <p className="text-neutral-500 text-sm">
-          {isSignUp ? 'Start your journey today.' : 'Welcome back to your dashboard.'}
+          Enter your name to start managing your projects.
         </p>
       </div>
 
-      <form onSubmit={handleAuth} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Email Address</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Your Name</label>
           <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
+            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
             <input
-              type="email"
-              placeholder="you@example.com"
+              type="text"
+              placeholder="e.g., Alex"
               required
               className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-11 pr-4 py-3 text-white outline-none focus:border-white/20 transition-all text-sm"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
         </div>
-
-        <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Password</label>
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-            <input
-              type="password"
-              placeholder="••••••••"
-              required
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-11 pr-4 py-3 text-white outline-none focus:border-white/20 transition-all text-sm"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {message && (
-          <p className={`text-xs ${message.type === 'error' ? 'text-red-400' : 'text-neutral-400'} text-center mt-1`}>
-            {message.text}
-          </p>
-        )}
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !name.trim()}
           className="bg-white hover:bg-neutral-200 text-black font-bold py-3 rounded-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 mt-3 text-sm"
         >
           {loading ? <Loader2 className="animate-spin" size={16} /> : null}
-          {isSignUp ? 'Sign Up' : 'Sign In'}
+          Get Started
         </button>
       </form>
-
-      <button
-        onClick={() => setIsSignUp(!isSignUp)}
-        className="text-neutral-500 text-xs hover:text-white transition-all text-center"
-      >
-        {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
-      </button>
     </div>
   );
 };

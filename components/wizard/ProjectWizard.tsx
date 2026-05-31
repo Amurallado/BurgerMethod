@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import pb from "@/lib/pocketbase";
+import { useProjectStore } from "@/lib/project-store";
+import { useProfileStore } from "@/lib/profile-store";
 import { ProjectData } from "@/lib/types";
 import { parseObsidian, generateObsidianMarkdown } from "@/lib/exporters";
 import { Plus, ChevronRight, ChevronLeft, Check, Sparkles, X } from "lucide-react";
@@ -26,7 +27,7 @@ export default function ProjectWizard() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [user, setUser] = useState<any>(null);
+
   const [importText, setImportText] = useState("");
   const [showImport, setShowImport] = useState(false);
   const [importStatus, setImportStatus] = useState<"idle" | "success" | "error">("idle");
@@ -94,9 +95,8 @@ export default function ProjectWizard() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  useEffect(() => {
-    setUser(pb.authStore.model);
-  }, []);
+  const profile = useProfileStore((state) => state.profile);
+  const addProject = useProjectStore((state) => state.addProject);
 
   const addGoal = () => setGoals([...goals, { s: "", m: "", a: "", r: "", t: "" }]);
   const removeGoal = (index: number) => {
@@ -110,40 +110,16 @@ export default function ProjectWizard() {
     setGoals(newGoals);
   };
 
-  const handleSubmit = async () => {
-    if (!user) {
-      alert("Note: Preview mode active. Data won't be saved.");
+  const handleSubmit = () => {
+    if (!profile) {
+      alert("Please set up your profile first.");
       router.push("/");
       return;
     }
 
     setLoading(true);
     try {
-      const projectRecord = await pb.collection("projects").create({
-        user: user.id,
-        title: project.title,
-        context_que: project.context_que,
-        context_porque: project.context_porque,
-        problem: project.problem,
-        scope_no_do: project.scope_no_do,
-        definition_of_done: project.definition_of_done,
-        tools: project.tools,
-        next_action: project.next_action,
-      });
-
-      for (const goal of goals) {
-        if (!goal.s) continue;
-        await pb.collection("smart_goals").create({
-          project: projectRecord.id,
-          s: goal.s,
-          m: goal.m,
-          a: goal.a,
-          r: goal.r,
-          t: goal.t,
-          status: 'pending'
-        });
-      }
-      
+      addProject(project, goals);
       router.push("/");
     } catch (error: any) {
       console.error(error);

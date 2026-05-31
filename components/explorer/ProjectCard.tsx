@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Project, SmartGoal, FocusSession } from '@/lib/types';
+import { Project, SmartGoal } from '@/lib/types';
 import { useTimerStore } from '@/lib/store';
 import { Play, Clipboard, FileText, Check, Loader2, ArrowRight } from 'lucide-react';
 import { copyToTodoist, copyToObsidian } from '@/lib/exporters';
-import pb from '@/lib/pocketbase';
+import { useProjectStore } from '@/lib/project-store';
 import { motion } from "framer-motion";
 
 interface ProjectCardProps {
@@ -31,23 +31,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   const handleObsidianExport = async () => {
     setCopyingObsidian(true);
     const goalIds = project.smart_goals?.map(g => g.id) || [];
-    let sessions: FocusSession[] = [];
-    if (goalIds.length > 0) {
-      try {
-        const records = await pb.collection('focus_sessions').getFullList({
-          filter: goalIds.map(id => `goal_id="${id}"`).join(' || '),
-          sort: '-completed_at',
-        });
-        sessions = records.map(r => ({
-          id: r.id,
-          goal_id: r.goal_id,
-          duration: r.duration,
-          completed_at: r.completed_at
-        }));
-      } catch (error) {
-        console.error("Error fetching sessions:", error);
-      }
-    }
+    const sessions = useProjectStore.getState().getSessionsByGoalIds(goalIds);
     const success = await copyToObsidian(project, project.smart_goals || [], sessions);
     setCopyingObsidian(false);
     if (success) {

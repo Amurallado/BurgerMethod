@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTimerStore } from '@/lib/store';
-import pb from '@/lib/pocketbase';
+import { useProjectStore } from '@/lib/project-store';
 import { Play, Pause, RotateCcw, X, Brain, Battery, HelpCircle, BellOff } from 'lucide-react';
 import { SmartGoal } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,21 +24,10 @@ export const FocusTimer: React.FC = () => {
   }, [isActive, isReflecting, tick]);
 
   useEffect(() => {
-    const fetchGoal = async () => {
-      if (activeGoalId) {
-        try {
-          const record = await pb.collection('smart_goals').getOne(activeGoalId);
-          if (record) setGoal({
-            id: record.id,
-            s: record.s,
-            status: record.status
-          } as any);
-        } catch (error) {
-          console.error("Error fetching goal:", error);
-        }
-      }
-    };
-    fetchGoal();
+    if (activeGoalId) {
+      const found = useProjectStore.getState().getGoal(activeGoalId);
+      if (found) setGoal(found);
+    }
   }, [activeGoalId]);
 
   if (!activeGoalId) return null;
