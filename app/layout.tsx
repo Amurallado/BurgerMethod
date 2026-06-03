@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Outfit, DM_Serif_Display } from "next/font/google";
 import "./globals.css";
 
-const figtree = Figtree({
-  variable: "--font-figtree",
+const outfit = Outfit({
+  variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+const dmSerif = DM_Serif_Display({
+  weight: "400",
+  variable: "--font-serif",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Productivity Flow",
-  description: "Productivity Flow MVP",
+  title: "Burger Method",
+  description: "A methodical approach to deep work.",
 };
 
 export default function RootLayout({
@@ -19,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${figtree.variable} font-sans antialiased`}>
+      <body className={`${outfit.variable} ${dmSerif.variable} font-sans antialiased text-meat-900 bg-bun-50 dark:text-bun-50 dark:bg-meat-900`}>
         {children}
       </body>
     </html>
