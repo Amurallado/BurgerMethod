@@ -31,24 +31,24 @@ export const UserAuthForm: React.FC = () => {
   return (
     <div className="card p-12 max-w-md w-full mx-auto flex flex-col gap-8">
       <div className="flex flex-col gap-2 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-white">
+        <h2 className="text-2xl font-bold tracking-tight text-meat">
           Welcome
         </h2>
-        <p className="text-neutral-500 text-sm">
+        <p className="text-meat-300 text-sm">
           Enter your name to start managing your projects.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Your Name</label>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Your Name</label>
           <div className="relative">
-            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
+            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-meat-300" size={16} />
             <input
               type="text"
               placeholder="e.g., Alex"
               required
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-sm pl-11 pr-4 py-3 text-white outline-none focus:border-white/20 transition-all text-sm"
+              className="w-full bg-bun-50 border border-bun-300 rounded-sm pl-11 pr-4 py-3 text-meat outline-none focus:border-bun-600 transition-all text-sm placeholder:text-bun-600"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -58,7 +58,7 @@ export const UserAuthForm: React.FC = () => {
         <button
           type="submit"
           disabled={!mounted ? false : (loading || !name.trim())}
-          className="bg-white hover:bg-neutral-200 text-black font-bold py-3 rounded-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 mt-3 text-sm"
+          className="bg-lettuce hover:bg-lettuce-600 text-meat-900 font-bold py-3 rounded-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 disabled:bg-bun-100 disabled:text-bun-600 mt-3 text-sm"
         >
           {loading ? <Loader2 className="animate-spin" size={16} /> : null}
           Get Started

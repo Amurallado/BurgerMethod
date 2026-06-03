@@ -11,9 +11,9 @@ interface GoalManagerProps {
 }
 
 const STATUS_COLORS: Record<SmartGoal['status'], string> = {
-  pending: 'bg-neutral-600',
-  in_progress: 'bg-amber-400',
-  completed: 'bg-emerald-400',
+  pending: 'bg-bun-600',
+  in_progress: 'bg-bun-800',
+  completed: 'bg-lettuce',
 };
 
 const STATUS_CYCLE: Record<SmartGoal['status'], SmartGoal['status']> = {
@@ -74,7 +74,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="relative rounded-sm bg-neutral-900/50 border border-neutral-800/50 overflow-hidden"
+              className="relative rounded-sm bg-bun-50 border border-bun-300 overflow-hidden"
             >
               {/* Header row */}
               <div className="flex items-center gap-3 p-4">
@@ -86,7 +86,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                   title={`Status: ${goal.status}`}
                 >
                   <span
-                    className={`block h-2.5 w-2.5 rounded-full transition-colors ${STATUS_COLORS[goal.status]} group-hover/dot:ring-2 group-hover/dot:ring-white/20`}
+                    className={`block h-2.5 w-2.5 rounded-full transition-colors ${STATUS_COLORS[goal.status]} group-hover/dot:ring-2 group-hover/dot:ring-bun-600`}
                   />
                 </button>
 
@@ -97,15 +97,15 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                   className="flex flex-1 items-center gap-2 text-left min-w-0"
                 >
                   {isExpanded ? (
-                    <ChevronDown size={14} className="text-neutral-600 flex-shrink-0" />
+                    <ChevronDown size={14} className="text-meat-300 flex-shrink-0" />
                   ) : (
-                    <ChevronRight size={14} className="text-neutral-600 flex-shrink-0" />
+                    <ChevronRight size={14} className="text-meat-300 flex-shrink-0" />
                   )}
                   <div className="flex flex-col min-w-0">
-                    <span className="text-white font-bold text-sm tracking-tight truncate">
+                    <span className="text-meat font-bold text-sm tracking-tight truncate">
                       {goal.s || 'Untitled Goal'}
                     </span>
-                    <span className="text-neutral-600 text-[8px] font-bold uppercase tracking-widest">
+                    <span className="text-meat-300 text-[8px] font-bold uppercase tracking-widest">
                       {goal.t || 'No Deadline'}
                     </span>
                   </div>
@@ -115,7 +115,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                 <button
                   id={`goal-delete-${goal.id}`}
                   onClick={() => handleDelete(goal.id)}
-                  className="flex-shrink-0 text-neutral-600 hover:text-red-500 transition-colors p-1"
+                  className="flex-shrink-0 text-meat-300 hover:text-tomato transition-colors p-1"
                 >
                   <X size={16} />
                 </button>
@@ -132,16 +132,16 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                     transition={{ duration: 0.15 }}
                     className="overflow-hidden"
                   >
-                    <div className="px-4 pb-4 pt-1 flex flex-col gap-3 border-t border-neutral-800/50">
+                    <div className="px-4 pb-4 pt-1 flex flex-col gap-3 border-t border-bun-300">
                       {/* S field — prominent */}
                       <div className="space-y-0.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-meat-300">
                           Specific
                         </label>
                         <input
                           id={`goal-field-s-${goal.id}`}
                           type="text"
-                          className="w-full text-lg font-bold bg-transparent border-b border-neutral-800 focus:border-white outline-none pb-0.5 text-white transition-colors"
+                          className="w-full text-lg font-bold bg-transparent border-b border-bun-300 focus:border-bun-600 outline-none pb-0.5 text-meat transition-colors"
                           value={goal.s || ''}
                           onChange={(e) => handleFieldChange(goal.id, 's', e.target.value)}
                         />
@@ -150,13 +150,13 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                       {/* M, A, R, T fields */}
                       {SMART_FIELDS.map((field) => (
                         <div key={field.key} className="space-y-0.5">
-                          <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">
+                          <label className="text-[10px] font-bold uppercase tracking-widest text-meat-300">
                             {field.label}
                           </label>
                           <input
                             id={`goal-field-${field.key}-${goal.id}`}
                             type="text"
-                            className="w-full bg-neutral-950 px-4 py-2.5 rounded-sm text-xs outline-none border border-neutral-800 focus:border-white/20 text-white transition-colors"
+                            className="w-full bg-bun-100 px-4 py-2.5 rounded-sm text-xs outline-none border border-bun-300 focus:border-bun-600 text-meat transition-colors"
                             value={goal[field.key] || ''}
                             onChange={(e) => handleFieldChange(goal.id, field.key, e.target.value)}
                           />
@@ -175,7 +175,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
       <button
         id="goal-add-btn"
         onClick={handleAddGoal}
-        className="flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-neutral-800 py-4 text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:border-white/20 hover:text-white transition-all active:scale-[0.98]"
+        className="flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-bun-300 py-4 text-[10px] font-bold uppercase tracking-widest text-meat-300 hover:border-bun-600 hover:text-meat transition-all active:scale-[0.98]"
       >
         <Plus size={16} /> Add Goal
       </button>

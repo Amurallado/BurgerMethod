@@ -42,23 +42,23 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   };
 
   return (
-    <div className="card p-6 flex flex-col gap-6 hover:border-white/20 transition-all group">
+    <div className="card p-6 flex flex-col gap-6 hover:border-bun-600 transition-all group bg-bun-50 border-bun-300">
       <div className="flex justify-between items-start">
         <div className="flex flex-col gap-0.5">
-          <Link href={`/project/${project.id}`} className="text-xl font-bold text-white tracking-tight leading-none hover:underline decoration-white/30 underline-offset-4 transition-all">
+          <Link href={`/project/${project.id}`} className="text-xl font-bold text-meat tracking-tight leading-none hover:underline decoration-bun-300 underline-offset-4 transition-all">
             {project.title}
           </Link>
-          <p className="text-neutral-500 text-xs font-medium">{project.context_que}</p>
+          <p className="text-meat-300 text-xs font-medium">{project.context_que}</p>
         </div>
         <button
           onClick={handleObsidianExport}
           disabled={copyingObsidian}
-          className="flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 hover:text-white px-3 py-1.5 rounded-sm text-[9px] font-bold text-neutral-500 uppercase tracking-widest transition-all disabled:opacity-50"
+          className="flex items-center gap-1.5 bg-bun-100 border border-bun-300 hover:text-meat hover:border-bun-600 px-3 py-1.5 rounded-sm text-[9px] font-bold text-meat-300 uppercase tracking-widest transition-all disabled:opacity-50 disabled:bg-bun-50"
         >
           {copyingObsidian ? (
             <Loader2 size={10} className="animate-spin" />
           ) : showObsidianCheck ? (
-            <Check size={10} className="text-white" />
+            <Check size={10} className="text-lettuce" />
           ) : (
             <FileText size={10} />
           )}
@@ -70,17 +70,17 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         {project.smart_goals?.map((goal, idx) => (
           <div 
             key={goal.id} 
-            className="flex items-center justify-between p-3 rounded-sm bg-neutral-900/50 border border-neutral-800/50 hover:border-white/10 transition-all group/goal"
+            className="flex items-center justify-between p-3 rounded-sm bg-bun-100 border border-bun-300 hover:border-bun-600 transition-all group/goal"
           >
             <div className="flex flex-col pl-1">
-              <span className="text-white font-bold text-sm tracking-tight">{goal.s || 'Untitled Goal'}</span>
-              <span className="text-neutral-600 text-[8px] font-bold uppercase tracking-widest">{goal.t || 'No Deadline'}</span>
+              <span className="text-meat font-bold text-sm tracking-tight">{goal.s || 'Untitled Goal'}</span>
+              <span className="text-meat-300 text-[8px] font-bold uppercase tracking-widest">{goal.t || 'No Deadline'}</span>
             </div>
             
             <div className="flex items-center gap-1">
               <button
                 onClick={() => handleTodoistExport(goal)}
-                className="p-2 rounded-sm text-neutral-600 hover:text-white transition-all"
+                className="p-2 rounded-sm text-meat-300 hover:text-meat transition-all"
                 title="Copy to Todoist"
               >
                 {copyingTodoist === goal.id ? (
@@ -92,7 +92,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
               
               <button
                 onClick={() => startTimer(goal.id)}
-                className="flex items-center gap-1.5 bg-white text-black px-3 py-1.5 rounded-sm text-[10px] font-bold hover:bg-neutral-200 transition-all active:scale-[0.98]"
+                className="flex items-center gap-1.5 bg-lettuce text-meat-900 px-3 py-1.5 rounded-sm text-[10px] font-bold hover:bg-lettuce-600 transition-all active:scale-[0.98]"
               >
                 <Play size={10} fill="currentColor" />
                 Focus
@@ -103,8 +103,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
         
         {(!project.smart_goals || project.smart_goals.length === 0) && (
           <div className="flex flex-col items-center gap-2 py-3">
-            <p className="text-neutral-600 text-[10px] italic">No milestones defined yet.</p>
-            <button className="text-[9px] font-bold text-white uppercase tracking-widest flex items-center gap-1 hover:underline">
+            <p className="text-meat-300 text-[10px] italic">No milestones defined yet.</p>
+            <button className="text-[9px] font-bold text-meat uppercase tracking-widest flex items-center gap-1 hover:underline decoration-bun-600">
               Add Goal <ArrowRight size={10} />
             </button>
           </div>

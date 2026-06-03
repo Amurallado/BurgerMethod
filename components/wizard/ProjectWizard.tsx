@@ -142,13 +142,13 @@ export default function ProjectWizard() {
               <div
                 className={cn(
                   "flex h-12 w-12 items-center justify-center rounded-full text-[10px] font-bold transition-all",
-                  step >= i ? "bg-white text-black" : "bg-neutral-900 border border-neutral-800 text-neutral-500"
+                  step >= i ? "bg-meat text-bun-50" : "bg-bun-100 border border-bun-300 text-meat-300"
                 )}
               >
                 {step > i ? <Check size={16} /> : i}
               </div>
               {i < 4 && (
-                <div className={cn("mx-3 h-px w-12", step > i ? "bg-white/20" : "bg-neutral-800")} />
+                <div className={cn("mx-3 h-px w-12", step > i ? "bg-bun-600" : "bg-bun-300")} />
               )}
             </div>
           ))}
@@ -165,12 +165,12 @@ export default function ProjectWizard() {
             >
               <div className="flex flex-col md:flex-row justify-between items-start gap-8">
                 <div className="max-w-md">
-                  <h2 className="text-5xl font-bold tracking-tight text-white leading-none">The Foundation<span className="text-white/20">.</span></h2>
-                  <p className="mt-1.5 text-neutral-500 text-sm">Define the scope and intent of your vision.</p>
+                  <h2 className="text-5xl font-bold tracking-tight text-meat leading-none">The Foundation<span className="text-meat-300">.</span></h2>
+                  <p className="mt-1.5 text-meat-300 text-sm">Define the scope and intent of your vision.</p>
                 </div>
                 <button
                   onClick={() => setShowImport(!showImport)}
-                  className="flex items-center gap-2 bg-neutral-900 border border-neutral-800 px-5 py-2.5 rounded-sm text-[10px] font-bold text-neutral-400 uppercase tracking-widest hover:text-white transition-all"
+                  className="flex items-center gap-2 bg-bun-100 border border-bun-300 px-5 py-2.5 rounded-sm text-[10px] font-bold text-meat-300 uppercase tracking-widest hover:text-meat transition-all"
                 >
                   <Sparkles size={14} /> {showImport ? 'Cancel' : 'Import Obsidian'}
                 </button>
@@ -180,7 +180,7 @@ export default function ProjectWizard() {
                 <div className="space-y-4">
                   <textarea
                     placeholder="Paste Obsidian Markdown..."
-                    className="w-full h-48 rounded-sm bg-neutral-900 p-8 text-sm text-white outline-none border border-neutral-800 focus:border-white/20 transition-all font-mono"
+                    className="w-full h-48 rounded-sm bg-bun-100 p-8 text-sm text-meat outline-none border border-bun-300 focus:border-bun-600 transition-all font-mono"
                     value={importText}
                     onChange={(e) => setImportText(e.target.value)}
                   />
@@ -189,9 +189,9 @@ export default function ProjectWizard() {
                     disabled={!importText.includes('# ') || importStatus !== "idle"}
                     className={cn(
                       "w-full font-bold py-4 rounded-sm transition-all flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest",
-                      importStatus === "success" ? "bg-white text-black" :
-                      importStatus === "error" ? "bg-red-900/50 text-white border border-red-500/50" :
-                      "bg-neutral-900 text-white border border-neutral-800 disabled:opacity-50"
+                      importStatus === "success" ? "bg-lettuce text-meat-900" :
+                      importStatus === "error" ? "bg-tomato-100 text-tomato-900 border border-tomato-300" :
+                      "bg-bun-100 text-meat border border-bun-300 disabled:opacity-50"
                     )}
                   >
                     {importStatus === "success" ? <><Check size={14} /> Imported</> :
@@ -202,38 +202,38 @@ export default function ProjectWizard() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="md:col-span-2 space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Project Title</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Project Title</label>
                     <input
                       type="text"
                       placeholder="e.g., Digital Forest"
-                      className="w-full text-4xl font-bold tracking-tight bg-transparent border-b border-neutral-800 focus:border-white outline-none pb-1.5 transition-colors text-white"
+                      className="w-full text-4xl font-bold tracking-tight bg-transparent border-b border-bun-300 focus:border-bun-600 outline-none pb-1.5 transition-colors text-meat"
                       value={project.title}
                       onChange={(e) => setProject({ ...project, title: e.target.value })}
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">What do I want to build?</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">What do I want to build?</label>
                     <input
                       type="text"
-                      className="w-full rounded-sm bg-neutral-900 border border-neutral-800 px-5 py-3 text-white text-sm outline-none focus:border-white/20 transition-all"
+                      className="w-full rounded-sm bg-bun-100 border border-bun-300 px-5 py-3 text-meat text-sm outline-none focus:border-bun-600 transition-all"
                       value={project.context_que}
                       onChange={(e) => setProject({ ...project, context_que: e.target.value })}
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Why does it matter now?</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Why does it matter now?</label>
                     <input
                       type="text"
-                      className="w-full rounded-sm bg-neutral-900 border border-neutral-800 px-5 py-3 text-white text-sm outline-none focus:border-white/20 transition-all"
+                      className="w-full rounded-sm bg-bun-100 border border-bun-300 px-5 py-3 text-meat text-sm outline-none focus:border-bun-600 transition-all"
                       value={project.context_porque}
                       onChange={(e) => setProject({ ...project, context_porque: e.target.value })}
                     />
                   </div>
                   <div className="md:col-span-2 space-y-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Core problem solved</label>
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Core problem solved</label>
                     <textarea
-                      className="w-full rounded-sm bg-neutral-900 border border-neutral-800 px-5 py-3 text-white text-sm outline-none focus:border-white/20 transition-all min-h-[100px]"
+                      className="w-full rounded-sm bg-bun-100 border border-bun-300 px-5 py-3 text-meat text-sm outline-none focus:border-bun-600 transition-all min-h-[100px]"
                       value={project.problem}
                       onChange={(e) => setProject({ ...project, problem: e.target.value })}
                     />
@@ -241,11 +241,11 @@ export default function ProjectWizard() {
                 </div>
               )}
 
-              <div className="flex justify-end pt-8 border-t border-neutral-800">
+              <div className="flex justify-end pt-8 border-t border-bun-300">
                 <button
                   onClick={nextStep}
                   disabled={!project.title}
-                  className="flex items-center gap-2 rounded-sm bg-white px-10 py-3 text-sm font-bold text-black transition-all active:scale-[0.98] disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-sm bg-lettuce px-10 py-3 text-sm font-bold text-meat-900 transition-all active:scale-[0.98] disabled:opacity-50"
                 >
                   Strategy <ChevronRight size={16} />
                 </button>
@@ -262,35 +262,35 @@ export default function ProjectWizard() {
               className="space-y-12"
             >
               <div className="flex flex-col gap-1">
-                <h2 className="text-5xl font-bold tracking-tight text-white leading-none">Strategy<span className="text-white/20">.</span></h2>
-                <p className="text-neutral-500 text-sm">Define scope and constraints to focus your efforts.</p>
+                <h2 className="text-5xl font-bold tracking-tight text-meat leading-none">Strategy<span className="text-meat-300">.</span></h2>
+                <p className="text-meat-300 text-sm">Define scope and constraints to focus your efforts.</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="md:col-span-2 space-y-1">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">What will I NOT do?</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">What will I NOT do?</label>
                   <textarea
                     placeholder="Avoid side features, keep it simple..."
-                    className="w-full rounded-sm bg-neutral-900 border border-neutral-800 px-5 py-3 text-white text-sm outline-none focus:border-white/20 transition-all min-h-[100px]"
+                    className="w-full rounded-sm bg-bun-100 border border-bun-300 px-5 py-3 text-meat text-sm outline-none focus:border-bun-600 transition-all min-h-[100px]"
                     value={project.scope_no_do}
                     onChange={(e) => setProject({ ...project, scope_no_do: e.target.value })}
                   />
                 </div>
                 <div className="md:col-span-2 space-y-1">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Definition of Done</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Definition of Done</label>
                   <input
                     type="text"
-                    className="w-full rounded-sm bg-neutral-900 border border-neutral-800 px-5 py-3 text-white text-sm outline-none focus:border-white/20 transition-all"
+                    className="w-full rounded-sm bg-bun-100 border border-bun-300 px-5 py-3 text-meat text-sm outline-none focus:border-bun-600 transition-all"
                     value={project.definition_of_done}
                     onChange={(e) => setProject({ ...project, definition_of_done: e.target.value })}
                   />
                 </div>
                 <div className="md:col-span-2 space-y-1">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Tools (comma separated)</label>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Tools (comma separated)</label>
                   <input
                     type="text"
                     placeholder="Next.js, Tailwind, PocketBase..."
-                    className="w-full rounded-sm bg-neutral-900 border border-neutral-800 px-5 py-3 text-white text-sm outline-none focus:border-white/20 transition-all"
+                    className="w-full rounded-sm bg-bun-100 border border-bun-300 px-5 py-3 text-meat text-sm outline-none focus:border-bun-600 transition-all"
                     value={toolsInput}
                     onChange={(e) => {
                       setToolsInput(e.target.value);
@@ -300,13 +300,13 @@ export default function ProjectWizard() {
                 </div>
               </div>
 
-              <div className="flex justify-between pt-8 border-t border-neutral-800">
-                <button onClick={prevStep} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:text-white transition-colors">
+              <div className="flex justify-between pt-8 border-t border-bun-300">
+                <button onClick={prevStep} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-meat-300 hover:text-meat transition-colors">
                   <ChevronLeft size={16} /> Foundation
                 </button>
                 <button
                   onClick={nextStep}
-                  className="flex items-center gap-2 rounded-sm bg-white px-10 py-3 text-sm font-bold text-black transition-all active:scale-[0.98]"
+                  className="flex items-center gap-2 rounded-sm bg-lettuce px-10 py-3 text-sm font-bold text-meat-900 transition-all active:scale-[0.98]"
                 >
                   Execution <ChevronRight size={16} />
                 </button>
@@ -323,16 +323,16 @@ export default function ProjectWizard() {
               className="space-y-12"
             >
               <div className="flex flex-col gap-1">
-                <h2 className="text-5xl font-bold tracking-tight text-white leading-none">Execution<span className="text-white/20">.</span></h2>
-                <p className="text-neutral-500 text-sm">Break the vision into actionable micro-steps.</p>
+                <h2 className="text-5xl font-bold tracking-tight text-meat leading-none">Execution<span className="text-meat-300">.</span></h2>
+                <p className="text-meat-300 text-sm">Break the vision into actionable micro-steps.</p>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Next Action (Minimal Step)</label>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-meat-300">Next Action (Minimal Step)</label>
                 <input
                   type="text"
                   placeholder="e.g., Init repository"
-                  className="w-full rounded-sm bg-white text-black font-bold px-5 py-4 text-sm outline-none"
+                  className="w-full rounded-sm bg-lettuce text-meat-900 font-bold px-5 py-4 text-sm outline-none"
                   value={project.next_action}
                   onChange={(e) => setProject({ ...project, next_action: e.target.value })}
                 />
@@ -345,29 +345,29 @@ export default function ProjectWizard() {
                     layout
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="relative rounded-sm bg-neutral-900 p-8 border border-neutral-800"
+                    className="relative rounded-sm bg-bun-100 p-8 border border-bun-300"
                   >
                     <button
                       onClick={() => removeGoal(index)}
-                      className="absolute right-4 top-4 text-neutral-600 hover:text-red-500 transition-all"
+                      className="absolute right-4 top-4 text-meat-300 hover:text-tomato transition-all"
                     >
                       <X size={18} />
                     </button>
                     <div className="grid grid-cols-1 gap-5">
                       <div className="space-y-0.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">Specific Intent</label>
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-meat-300">Specific Intent</label>
                         <input
                           type="text"
-                          className="w-full text-xl font-bold bg-transparent border-b border-neutral-800 focus:border-white outline-none pb-0.5 text-white"
+                          className="w-full text-xl font-bold bg-transparent border-b border-bun-300 focus:border-bun-600 outline-none pb-0.5 text-meat"
                           value={goal.s}
                           onChange={(e) => updateGoal(index, "s", e.target.value)}
                         />
                       </div>
                       <div className="space-y-0.5">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-600">Timeframe</label>
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-meat-300">Timeframe</label>
                         <input
                           type="text"
-                          className="w-full bg-neutral-950 px-4 py-2.5 rounded-sm text-xs outline-none border border-neutral-800 focus:border-white text-white"
+                          className="w-full bg-bun-50 px-4 py-2.5 rounded-sm text-xs outline-none border border-bun-300 focus:border-bun-600 text-meat"
                           value={goal.t}
                           onChange={(e) => updateGoal(index, "t", e.target.value)}
                         />
@@ -379,18 +379,18 @@ export default function ProjectWizard() {
 
               <button
                 onClick={addGoal}
-                className="flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-neutral-800 py-4 text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:border-white/20 hover:text-white transition-all"
+                className="flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-bun-300 py-4 text-[10px] font-bold uppercase tracking-widest text-meat-300 hover:border-bun-600 hover:text-meat transition-all"
               >
                 <Plus size={16} /> Add Milestone
               </button>
 
-              <div className="flex justify-between pt-8 border-t border-neutral-800">
-                <button onClick={prevStep} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:text-white transition-colors">
+              <div className="flex justify-between pt-8 border-t border-bun-300">
+                <button onClick={prevStep} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-meat-300 hover:text-meat transition-colors">
                   <ChevronLeft size={16} /> Strategy
                 </button>
                 <button
                   onClick={nextStep}
-                  className="flex items-center gap-2 rounded-sm bg-white px-10 py-3 text-sm font-bold text-black transition-all active:scale-[0.98]"
+                  className="flex items-center gap-2 rounded-sm bg-lettuce px-10 py-3 text-sm font-bold text-meat-900 transition-all active:scale-[0.98]"
                 >
                   Review & Save <ChevronRight size={16} />
                 </button>
@@ -407,11 +407,11 @@ export default function ProjectWizard() {
               className="space-y-12"
             >
               <div className="text-center space-y-1">
-                <h2 className="text-5xl font-bold tracking-tight text-white leading-none">Review<span className="text-white/20">.</span></h2>
-                <p className="text-neutral-500 text-sm">Preview your plan before saving.</p>
+                <h2 className="text-5xl font-bold tracking-tight text-meat leading-none">Review<span className="text-meat-300">.</span></h2>
+                <p className="text-meat-300 text-sm">Preview your plan before saving.</p>
               </div>
 
-              <div className="rounded-sm bg-neutral-950 p-8 text-left font-mono text-[10px] text-neutral-400 overflow-x-auto whitespace-pre-wrap border border-neutral-800 max-h-[400px]">
+              <div className="rounded-sm bg-bun-50 p-8 text-left font-mono text-[10px] text-meat-300 overflow-x-auto whitespace-pre-wrap border border-bun-300 max-h-[400px]">
                 {generateObsidianMarkdown(project, goals)}
               </div>
 
@@ -419,19 +419,19 @@ export default function ProjectWizard() {
                 <div className="flex gap-4 w-full">
                   <button
                     onClick={handleCopy}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-sm border border-neutral-800 py-4 text-[10px] font-bold uppercase tracking-widest text-neutral-400 hover:text-white transition-all"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-sm border border-bun-300 py-4 text-[10px] font-bold uppercase tracking-widest text-meat-300 hover:text-meat transition-all"
                   >
                     {copied ? <><Check size={16} /> Copied</> : <><Sparkles size={16} /> Copy MD</>}
                   </button>
                   <button
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="flex-[2] flex items-center justify-center gap-3 rounded-sm bg-white px-12 py-4 text-sm font-bold text-black transition-all active:scale-[0.98] disabled:opacity-50"
+                    className="flex-[2] flex items-center justify-center gap-3 rounded-sm bg-lettuce px-12 py-4 text-sm font-bold text-meat-900 transition-all active:scale-[0.98] disabled:opacity-50"
                   >
                     {loading ? "Saving..." : "Deploy Project"}
                   </button>
                 </div>
-                <button onClick={prevStep} className="text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:text-white transition-colors">
+                <button onClick={prevStep} className="text-[10px] font-bold uppercase tracking-widest text-meat-300 hover:text-meat transition-colors">
                   Back to Steps
                 </button>
               </div>

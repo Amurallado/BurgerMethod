@@ -77,9 +77,9 @@ export const FocusTimer: React.FC = () => {
 
       <button 
         onClick={reset}
-        className="absolute top-32 right-32 p-16 rounded-sm hover:bg-neutral-900 transition-all z-10"
+        className="absolute top-32 right-32 p-16 rounded-sm hover:bg-bun-100 transition-all z-10"
       >
-        <X size={24} className="text-neutral-500 hover:text-white" />
+        <X size={24} className="text-meat-300 hover:text-meat" />
       </button>
 
       <AnimatePresence mode="wait">
@@ -92,8 +92,8 @@ export const FocusTimer: React.FC = () => {
             className="flex flex-col items-center gap-48 max-w-2xl z-10"
           >
             <div className="flex flex-col items-center gap-8 text-center">
-              <h2 className="text-4xl font-bold tracking-tight">Friction Detected</h2>
-              <p className="text-neutral-500 text-lg">Why did we stop?</p>
+              <h2 className="text-4xl font-bold tracking-tight text-meat">Friction Detected</h2>
+              <p className="text-meat-300 text-lg">Why did we stop?</p>
             </div>
 
             {resumeSuggestion ? (
@@ -102,19 +102,19 @@ export const FocusTimer: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="flex flex-col items-center gap-24"
               >
-                <div className="p-32 bg-neutral-900 border border-neutral-800 rounded-sm text-center">
-                  <p className="text-white font-bold text-xl tracking-tight">{resumeSuggestion}</p>
+                <div className="p-32 bg-bun-100 border border-bun-300 rounded-sm text-center">
+                  <p className="text-meat font-bold text-xl tracking-tight">{resumeSuggestion}</p>
                 </div>
                 <div className="flex gap-12">
                   <button 
                     onClick={handleResume}
-                    className="bg-white text-black px-32 py-12 rounded-sm font-bold hover:bg-neutral-200 transition-all active:scale-[0.98]"
+                    className="bg-tomato text-white px-32 py-12 rounded-sm font-bold hover:bg-tomato-600 transition-all active:scale-[0.98]"
                   >
                     Accept Micro-Step
                   </button>
                   <button 
                     onClick={() => setIsReflecting(false)}
-                    className="bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 px-32 py-12 rounded-sm font-bold text-neutral-400 transition-all"
+                    className="bg-bun-100 hover:bg-bun-300 border border-bun-300 px-32 py-12 rounded-sm font-bold text-meat-300 transition-all"
                   >
                     Continue
                   </button>
@@ -126,12 +126,12 @@ export const FocusTimer: React.FC = () => {
                   <button
                     key={i}
                     onClick={() => handleReflectionSelect(opt.label)}
-                    className="flex flex-col gap-12 p-24 bg-neutral-900 border border-neutral-800 rounded-sm hover:border-white/20 transition-all text-left group"
+                    className="flex flex-col gap-12 p-24 bg-bun-100 border border-bun-300 rounded-sm hover:border-bun-600 transition-all text-left group"
                   >
-                    <div className="text-white group-hover:scale-105 transition-transform">{opt.icon}</div>
+                    <div className="text-meat group-hover:scale-105 transition-transform">{opt.icon}</div>
                     <div>
-                      <div className="font-bold text-lg tracking-tight text-white">{opt.label}</div>
-                      <div className="text-neutral-500 text-[10px] uppercase tracking-wider">{opt.detail}</div>
+                      <div className="font-bold text-lg tracking-tight text-meat">{opt.label}</div>
+                      <div className="text-meat-300 text-[10px] uppercase tracking-wider">{opt.detail}</div>
                     </div>
                   </button>
                 ))}
@@ -141,7 +141,7 @@ export const FocusTimer: React.FC = () => {
             {!resumeSuggestion && (
               <button 
                 onClick={() => setIsReflecting(false)}
-                className="text-neutral-600 hover:text-white text-[10px] font-bold uppercase tracking-widest transition-colors mt-16"
+                className="text-meat-300 hover:text-meat text-[10px] font-bold uppercase tracking-widest transition-colors mt-16"
               >
                 End Session
               </button>
@@ -156,16 +156,16 @@ export const FocusTimer: React.FC = () => {
             className="flex flex-col items-center gap-48 z-10"
           >
             <div className="flex flex-col items-center gap-8 text-center">
-              <span className="text-neutral-500 font-bold tracking-[0.2em] uppercase text-[10px]">
+              <span className="text-meat-300 font-bold tracking-[0.2em] uppercase text-[10px]">
                 Deep Work Loop
               </span>
-              <h2 className="text-4xl md:text-5xl font-bold max-w-2xl tracking-tight leading-none text-white">
+              <h2 className="text-4xl md:text-5xl font-bold max-w-2xl tracking-tight leading-none text-meat">
                 {goal?.s || 'Thinking...'}
               </h2>
             </div>
 
             <div className="flex flex-col items-center gap-48">
-              <div className="text-[140px] md:text-[200px] font-bold tabular-nums leading-none tracking-tighter text-white select-none">
+              <div className="text-[140px] md:text-[200px] font-bold tabular-nums leading-none tracking-tighter text-meat select-none">
                 {formatTime(seconds)}
               </div>
 
@@ -173,14 +173,14 @@ export const FocusTimer: React.FC = () => {
                 {isActive ? (
                   <button 
                     onClick={handlePauseRequest}
-                    className="p-24 rounded-full bg-neutral-900 border border-neutral-800 hover:text-white text-neutral-500 transition-all active:scale-[0.98] group"
+                    className="p-24 rounded-full bg-bun-100 border border-bun-300 hover:text-tomato text-meat-300 transition-all active:scale-[0.98] group"
                   >
                     <Pause size={40} />
                   </button>
                 ) : (
                   <button 
                     onClick={() => start(activeGoalId)}
-                    className="p-32 rounded-full bg-white text-black hover:bg-neutral-200 transition-all active:scale-[0.98] shadow-2xl shadow-white/5"
+                    className="p-32 rounded-full bg-tomato text-white hover:bg-tomato-600 transition-all active:scale-[0.98] shadow-2xl"
                   >
                     <Play size={48} fill="currentColor" />
                   </button>
@@ -188,7 +188,7 @@ export const FocusTimer: React.FC = () => {
                 
                 <button 
                   onClick={reset}
-                  className="p-24 rounded-full text-neutral-600 hover:text-white transition-all active:scale-[0.98]"
+                  className="p-24 rounded-full text-meat-300 hover:text-meat transition-all active:scale-[0.98]"
                 >
                   <RotateCcw size={40} />
                 </button>
@@ -196,10 +196,10 @@ export const FocusTimer: React.FC = () => {
             </div>
 
             <div className="flex gap-16">
-              <div className={`px-16 py-6 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all ${mode === 'pomodoro' ? 'bg-white text-black' : 'text-neutral-600 border border-neutral-800'}`}>
+              <div className={`px-16 py-6 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all ${mode === 'pomodoro' ? 'bg-tomato text-white' : 'text-meat-300 border border-bun-300'}`}>
                 Focus
               </div>
-              <div className={`px-16 py-6 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all ${mode === 'break' ? 'bg-white text-black' : 'text-neutral-600 border border-neutral-800'}`}>
+              <div className={`px-16 py-6 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all ${mode === 'break' ? 'bg-lettuce text-meat-900' : 'text-meat-300 border border-bun-300'}`}>
                 Rest
               </div>
             </div>

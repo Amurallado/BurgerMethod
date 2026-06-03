@@ -21,31 +21,31 @@ export default function ProjectExplorer({
   return (
     <div className="flex flex-col gap-8">
       {/* Resilience Stats */}
-      <div className="flex flex-col gap-6 border-l border-neutral-800 pl-4">
+      <div className="flex flex-col gap-6 border-l border-bun-600 pl-4">
         <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-1 text-neutral-500">
+          <div className="flex items-center gap-1 text-meat-300">
             <ShieldCheck size={12} />
             <span className="text-[10px] font-bold uppercase tracking-widest">Active Days</span>
           </div>
-          <p className="text-3xl font-bold tracking-tight text-white">
-            {activeDays} <span className="text-xs font-medium text-neutral-500 tracking-normal">days</span>
+          <p className="text-3xl font-bold tracking-tight text-meat">
+            {activeDays} <span className="text-xs font-medium text-meat-300 tracking-normal">days</span>
           </p>
         </div>
 
         <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-1 text-neutral-500">
+          <div className="flex items-center gap-1 text-meat-300">
             <Zap size={12} />
             <span className="text-[10px] font-bold uppercase tracking-widest">Effort Density</span>
           </div>
-          <p className="text-3xl font-bold tracking-tight text-white">
-            {effortDensity}h <span className="text-xs font-medium text-neutral-500 tracking-normal">/ day</span>
+          <p className="text-3xl font-bold tracking-tight text-meat">
+            {effortDensity}h <span className="text-xs font-medium text-meat-300 tracking-normal">/ day</span>
           </p>
         </div>
       </div>
 
       {/* Visualization */}
       <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2 items-end min-h-[140px] p-5 bg-neutral-900 rounded-sm border border-neutral-800">
+        <div className="flex flex-wrap gap-2 items-end min-h-[140px] p-5 bg-bun-100 rounded-sm border border-bun-300">
           {projects.map((project, idx) => {
             const projectGoals = goals.filter((g) => g.project_id === project.id);
             const completedCount = projectGoals.filter((g) => g.status === "completed").length;
@@ -63,24 +63,24 @@ export default function ProjectExplorer({
                 className="group relative w-2.5 flex flex-col items-center"
               >
                 <div 
-                  className="w-full h-full bg-white rounded-t-sm transition-all duration-200 group-hover:scale-x-110 origin-bottom"
+                  className="w-full h-full bg-lettuce rounded-t-sm transition-all duration-200 group-hover:scale-x-110 origin-bottom"
                   style={{ opacity }}
                 />
                 
                 {/* Tooltip */}
-                <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-white text-black text-[8px] font-bold px-1 py-0.5 rounded-sm opacity-0 group-hover:opacity-100 transition-all pointer-events-none whitespace-nowrap z-20">
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-bun-50 border border-bun-300 text-meat text-[8px] font-bold px-2 py-0.5 rounded-sm opacity-0 group-hover:opacity-100 transition-all pointer-events-none whitespace-nowrap z-20">
                   {project.title}
                 </div>
               </motion.div>
             );
           })}
           {projects.length === 0 && (
-            <div className="w-full flex items-center justify-center text-neutral-500 text-[10px] italic">
+            <div className="w-full flex items-center justify-center text-meat-300 text-[10px] italic">
               Awaiting data...
             </div>
           )}
         </div>
-        <p className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest text-center">
+        <p className="text-[9px] font-bold text-meat-300 uppercase tracking-widest text-center">
           Vitality Metrics
         </p>
       </div>
