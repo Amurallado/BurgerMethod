@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useProfileStore } from '@/lib/profile-store';
 import { Loader2, User } from 'lucide-react';
 
 export const UserAuthForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const setProfile = useProfileStore((state) => state.setProfile);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -52,7 +57,7 @@ export const UserAuthForm: React.FC = () => {
 
         <button
           type="submit"
-          disabled={loading || !name.trim()}
+          disabled={!mounted ? false : (loading || !name.trim())}
           className="bg-white hover:bg-neutral-200 text-black font-bold py-3 rounded-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 mt-3 text-sm"
         >
           {loading ? <Loader2 className="animate-spin" size={16} /> : null}
