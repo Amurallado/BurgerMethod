@@ -15,6 +15,8 @@ interface ProjectStore {
   addGoal: (projectId: string, goal: Omit<SmartGoal, 'id' | 'project_id' | 'created_at' | 'status'>) => SmartGoal;
   getGoal: (id: string) => SmartGoal | undefined;
   updateGoalStatus: (id: string, status: SmartGoal['status']) => void;
+  updateGoal: (id: string, data: Partial<Omit<SmartGoal, 'id' | 'project_id' | 'created_at'>>) => void;
+  deleteGoal: (id: string) => void;
 
   // Session CRUD
   addSession: (goalId: string, duration: number) => FocusSession;
@@ -115,6 +117,27 @@ export const useProjectStore = create<ProjectStore>()(
               g.id === id ? { ...g, status } : g
             ),
           })),
+        }));
+      },
+
+      updateGoal: (id, data) => {
+        set(state => ({
+          projects: state.projects.map(p => ({
+            ...p,
+            smart_goals: p.smart_goals?.map(g =>
+              g.id === id ? { ...g, ...data } : g
+            ),
+          })),
+        }));
+      },
+
+      deleteGoal: (id) => {
+        set(state => ({
+          projects: state.projects.map(p => ({
+            ...p,
+            smart_goals: p.smart_goals?.filter(g => g.id !== id),
+          })),
+          sessions: state.sessions.filter(s => s.goal_id !== id),
         }));
       },
 

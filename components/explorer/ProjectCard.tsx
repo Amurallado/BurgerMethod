@@ -7,6 +7,7 @@ import { Play, Clipboard, FileText, Check, Loader2, ArrowRight } from 'lucide-re
 import { copyToTodoist, copyToObsidian } from '@/lib/exporters';
 import { useProjectStore } from '@/lib/project-store';
 import { motion } from "framer-motion";
+import Link from 'next/link';
 
 interface ProjectCardProps {
   project: Project;
@@ -44,7 +45,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     <div className="card p-6 flex flex-col gap-6 hover:border-white/20 transition-all group">
       <div className="flex justify-between items-start">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-xl font-bold text-white tracking-tight leading-none">{project.title}</h3>
+          <Link href={`/project/${project.id}`} className="text-xl font-bold text-white tracking-tight leading-none hover:underline decoration-white/30 underline-offset-4 transition-all">
+            {project.title}
+          </Link>
           <p className="text-neutral-500 text-xs font-medium">{project.context_que}</p>
         </div>
         <button
