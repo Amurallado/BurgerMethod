@@ -3,6 +3,7 @@
 import React, { useState, use } from 'react';
 import { useProjectStore } from '@/lib/project-store';
 import { GoalManager } from '@/components/goals/GoalManager';
+import { ProjectAnalytics } from '@/components/explorer/ProjectAnalytics';
 import { ArrowLeft, Trash2, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -127,6 +128,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
         <GoalManager project={project} />
       </section>
+
+      {/* Analytics & Export */}
+      <ProjectAnalytics project={project} />
 
       {/* Danger zone */}
       <section className="flex flex-col gap-3 pt-4 border-t border-border">

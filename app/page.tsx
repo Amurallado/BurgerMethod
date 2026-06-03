@@ -9,7 +9,7 @@ import { FocusTimer } from "@/components/focus/FocusTimer";
 import ProjectExplorer from "@/components/explorer/ProjectExplorer";
 import { UserAuthForm } from "@/components/auth/UserAuthForm";
 import { calculateResilienceMetrics } from "@/lib/metrics";
-import { LogOut, ArrowUpRight } from "lucide-react";
+import { LogOut, ArrowUpRight, Download } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -21,6 +21,14 @@ export default function Home() {
   const handleLogout = () => {
     clearProfile();
     window.location.reload();
+  };
+
+  const handleGlobalExport = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projects, null, 2));
+    const a = document.createElement('a');
+    a.href = dataStr;
+    a.download = `burger-all-projects-backup.json`;
+    a.click();
   };
 
   // If no profile, show auth form
@@ -40,25 +48,33 @@ export default function Home() {
 
       <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 border-b border-border pb-12">
         <div className="flex flex-col gap-1">
-          <h1 className="text-5xl md:text-7xl font-bold leading-none tracking-tight text-white">
-            Dashboard<span className="text-white/20">.</span>
+          <h1 className="text-5xl md:text-7xl font-bold leading-none tracking-tight text-meat">
+            Dashboard<span className="text-meat-300">.</span>
           </h1>
-          <p className="text-neutral-500 font-medium text-sm">
+          <p className="text-meat-300 font-medium text-sm">
             {profile.name}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          <button 
+            onClick={handleGlobalExport}
+            className="p-2.5 rounded-sm bg-bun-100 border border-bun-300 text-meat-300 hover:text-meat transition-all hover:border-bun-600"
+            title="Backup All Projects (JSON)"
+          >
+            <Download size={16} />
+          </button>
           <Link
             href="/create"
-            className="flex items-center gap-2 bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-sm transition-all active:scale-[0.98] group text-sm font-bold"
+            className="flex items-center gap-2 bg-lettuce text-meat-900 hover:bg-lettuce-600 px-5 py-2.5 rounded-sm transition-all active:scale-[0.98] group text-sm font-bold"
           >
             <span>New Project</span>
             <ArrowUpRight size={16} />
           </Link>
           <button 
             onClick={handleLogout}
-            className="p-2.5 rounded-sm bg-neutral-900 border border-border text-neutral-500 hover:text-white transition-all hover:border-white/20"
+            className="p-2.5 rounded-sm bg-bun-100 border border-bun-300 text-meat-300 hover:text-tomato transition-all hover:border-tomato-300"
+            title="Log Out"
           >
             <LogOut size={16} />
           </button>
@@ -68,7 +84,7 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-12 items-start">
         <section className="flex flex-col gap-8">
           <div className="flex items-center gap-4">
-            <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
+            <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-meat-300">
               Active Projects
             </h2>
             <div className="h-px flex-1 bg-border" />
@@ -93,10 +109,10 @@ export default function Home() {
                   animate={{ opacity: 1 }}
                   className="md:col-span-2 flex flex-col items-center gap-4 py-16 text-center"
                 >
-                  <p className="text-neutral-600 text-sm">No projects yet. Create your first burger.</p>
+                  <p className="text-meat-300 text-sm">No projects yet. Create your first burger.</p>
                   <Link
                     href="/create"
-                    className="flex items-center gap-2 bg-white text-black hover:bg-neutral-200 px-5 py-2.5 rounded-sm transition-all active:scale-[0.98] text-sm font-bold"
+                    className="flex items-center gap-2 bg-lettuce text-meat-900 hover:bg-lettuce-600 px-5 py-2.5 rounded-sm transition-all active:scale-[0.98] text-sm font-bold"
                   >
                     <span>New Project</span>
                     <ArrowUpRight size={16} />
@@ -109,7 +125,7 @@ export default function Home() {
 
         <aside className="sticky top-12 flex flex-col gap-8">
           <div className="flex flex-col gap-4">
-            <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
+            <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-meat-300">
               Health Metrics
             </h2>
             <ProjectExplorer 
