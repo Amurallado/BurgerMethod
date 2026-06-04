@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Project, ProjectData, SmartGoal, FocusSession } from './types';
+import { Project, ProjectData, SmartGoal, FocusSession, Task } from './types';
 
 interface ProjectStore {
   projects: Project[];
@@ -12,11 +12,18 @@ interface ProjectStore {
   deleteProject: (id: string) => void;
 
   // Goal CRUD
-  addGoal: (projectId: string, goal: Omit<SmartGoal, 'id' | 'project_id' | 'created_at' | 'status'>) => SmartGoal;
+  addGoal: (projectId: string, goal: Omit<SmartGoal, 'id' | 'project_id' | 'created_at' | 'status' | 'tasks'>) => SmartGoal;
   getGoal: (id: string) => SmartGoal | undefined;
   updateGoalStatus: (id: string, status: SmartGoal['status']) => void;
   updateGoal: (id: string, data: Partial<Omit<SmartGoal, 'id' | 'project_id' | 'created_at'>>) => void;
   deleteGoal: (id: string) => void;
+
+  // Task CRUD
+  addTask: (goalId: string, label: string) => Task;
+  toggleTask: (goalId: string, taskId: string) => void;
+  deleteTask: (goalId: string, taskId: string) => void;
+  updateTask: (goalId: string, taskId: string, label: string) => void;
+  getPendingTasks: (goalId: string) => Task[];
 
   // Session CRUD
   addSession: (goalId: string, duration: number) => FocusSession;
@@ -45,6 +52,7 @@ export const useProjectStore = create<ProjectStore>()(
             t: g.t,
             status: 'pending' as const,
             created_at: now,
+            tasks: [],
           }));
 
         const project: Project = {
@@ -88,6 +96,7 @@ export const useProjectStore = create<ProjectStore>()(
           ...goalData,
           status: 'pending',
           created_at: new Date().toISOString(),
+          tasks: [],
         };
 
         set(state => ({
@@ -141,6 +150,100 @@ export const useProjectStore = create<ProjectStore>()(
         }));
       },
 
+      // Task CRUD
+      addTask: (goalId, label) => {
+        const task: Task = {
+          id: crypto.randomUUID(),
+          label,
+          completed: false,
+          created_at: new Date().toISOString(),
+        };
+        set(state => ({
+          projects: state.projects.map(p => ({
+            ...p,
+            smart_goals: p.smart_goals?.map(g =>
+              g.id === goalId
+                ? { ...g, tasks: [...(g.tasks || []), task] }
+                : g
+            ),
+          })),
+        }));
+        return task;
+      },
+
+      toggleTask: (goalId, taskId) => {
+        set(state => {
+          const newProjects = state.projects.map(p => ({
+            ...p,
+            smart_goals: p.smart_goals?.map(g => {
+              if (g.id !== goalId) return g;
+
+              const newTasks = g.tasks?.map(t =>
+                t.id === taskId ? { ...t, completed: !t.completed } : t
+              ) || [];
+
+              const wasCompleted = g.status === "completed";
+              const allCompleted = newTasks.length > 0 && newTasks.every(t => t.completed);
+              const anyIncomplete = newTasks.some(t => !t.completed);
+
+              let newStatus = g.status;
+              let newCompletedAt = g.completed_at;
+
+              if (!wasCompleted && allCompleted) {
+                newStatus = "completed";
+                newCompletedAt = new Date().toISOString();
+              } else if (wasCompleted && anyIncomplete) {
+                newStatus = "in_progress";
+                newCompletedAt = undefined;
+              }
+
+              return {
+                ...g,
+                tasks: newTasks,
+                status: newStatus,
+                completed_at: newCompletedAt,
+              };
+            }),
+          }));
+          return { projects: newProjects };
+        });
+      },
+
+      deleteTask: (goalId, taskId) => {
+        set(state => ({
+          projects: state.projects.map(p => ({
+            ...p,
+            smart_goals: p.smart_goals?.map(g =>
+              g.id === goalId
+                ? { ...g, tasks: g.tasks?.filter(t => t.id !== taskId) }
+                : g
+            ),
+          })),
+        }));
+      },
+
+      updateTask: (goalId, taskId, label) => {
+        set(state => ({
+          projects: state.projects.map(p => ({
+            ...p,
+            smart_goals: p.smart_goals?.map(g =>
+              g.id === goalId
+                ? { ...g, tasks: g.tasks?.map(t => t.id === taskId ? { ...t, label } : t) }
+                : g
+            ),
+          })),
+        }));
+      },
+
+      getPendingTasks: (goalId) => {
+        for (const project of get().projects) {
+          const goal = project.smart_goals?.find(g => g.id === goalId);
+          if (goal) return goal.tasks?.filter(t => !t.completed) || [];
+        }
+        return [];
+      },
+
+      // Session CRUD
       addSession: (goalId, duration) => {
         const session: FocusSession = {
           id: crypto.randomUUID(),

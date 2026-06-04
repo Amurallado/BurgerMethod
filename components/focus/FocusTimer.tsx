@@ -3,15 +3,19 @@
 import React, { useEffect, useState } from 'react';
 import { useTimerStore } from '@/lib/store';
 import { useProjectStore } from '@/lib/project-store';
-import { Play, Pause, RotateCcw, X, Brain, Battery, HelpCircle, BellOff } from 'lucide-react';
+import { Play, Pause, RotateCcw, X, Brain, Battery, HelpCircle, BellOff, Plus, Minus, Check } from 'lucide-react';
 import { SmartGoal } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const FocusTimer: React.FC = () => {
-  const { seconds, isActive, activeGoalId, mode, tick, pause, start, reset } = useTimerStore();
+  const { seconds, isActive, activeGoalId, mode, tick, pause, start, reset, pomodoroMinutes, breakMinutes, setPomodoroMinutes, setBreakMinutes } = useTimerStore();
   const [goal, setGoal] = useState<SmartGoal | null>(null);
   const [isReflecting, setIsReflecting] = useState(false);
   const [resumeSuggestion, setResumeSuggestion] = useState<string | null>(null);
+
+  // Get pending tasks for active goal
+  const pendingTasks = activeGoalId ? useProjectStore.getState().getPendingTasks(activeGoalId) : [];
+  const nextTask = pendingTasks[0] || null;
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -162,6 +166,24 @@ export const FocusTimer: React.FC = () => {
               <h2 className="text-4xl md:text-5xl font-bold max-w-2xl tracking-tight leading-none text-meat">
                 {goal?.s || 'Thinking...'}
               </h2>
+
+              {/* Next task suggestion */}
+              {nextTask && (
+                <div className="flex flex-col items-center gap-3 px-8 py-4 bg-bun-50 border border-bun-300 rounded-sm mt-4">
+                  <span className="text-meat-300 text-sm">Suggested: {nextTask.label}</span>
+                  <button
+                    onClick={() => useProjectStore.getState().toggleTask(activeGoalId, nextTask.id)}
+                    className="flex items-center gap-1.5 bg-lettuce text-meat-900 px-4 py-2 rounded-sm text-[10px] font-bold hover:bg-lettuce-600 transition-all"
+                  >
+                    <Check size={12} /> Mark Complete
+                  </button>
+                </div>
+              )}
+              {!nextTask && pendingTasks.length === 0 && goal?.tasks?.length > 0 && (
+                <div className="px-8 py-4 bg-lettuce-50 border border-lettuce-300 rounded-sm text-lettuce-900 font-bold mt-4">
+                  All tasks complete! 🎉
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col items-center gap-48">
@@ -201,6 +223,22 @@ export const FocusTimer: React.FC = () => {
               </div>
               <div className={`px-16 py-6 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all ${mode === 'break' ? 'bg-lettuce text-meat-900' : 'text-meat-300 border border-bun-300'}`}>
                 Rest
+              </div>
+            </div>
+
+            {/* Duration controls */}
+            <div className="flex flex-col gap-4 mt-8">
+              <div className="flex items-center justify-center gap-4">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-meat-300 w-16 text-right">Focus</span>
+                <button onClick={() => setPomodoroMinutes(pomodoroMinutes - 5)} className="p-2 rounded-sm bg-bun-100 hover:bg-bun-300 text-meat-300" aria-label="Decrease focus time"><Minus size={16} /></button>
+                <span className="text-meat font-bold tabular-nums w-12 text-center">{pomodoroMinutes}m</span>
+                <button onClick={() => setPomodoroMinutes(pomodoroMinutes + 5)} className="p-2 rounded-sm bg-bun-100 hover:bg-bun-300 text-meat-300" aria-label="Increase focus time"><Plus size={16} /></button>
+              </div>
+              <div className="flex items-center justify-center gap-4">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-meat-300 w-16 text-right">Rest</span>
+                <button onClick={() => setBreakMinutes(breakMinutes - 5)} className="p-2 rounded-sm bg-bun-100 hover:bg-bun-300 text-meat-300" aria-label="Decrease rest time"><Minus size={16} /></button>
+                <span className="text-meat font-bold tabular-nums w-12 text-center">{breakMinutes}m</span>
+                <button onClick={() => setBreakMinutes(breakMinutes + 5)} className="p-2 rounded-sm bg-bun-100 hover:bg-bun-300 text-meat-300" aria-label="Increase rest time"><Plus size={16} /></button>
               </div>
             </div>
           </motion.div>
