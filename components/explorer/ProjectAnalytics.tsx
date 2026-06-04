@@ -5,7 +5,7 @@ import { Project } from '@/lib/types';
 import { useProjectStore } from '@/lib/project-store';
 import { formatObsidian } from '@/lib/exporters';
 import { motion } from 'framer-motion';
-import { Database, FileText, Printer, TrendingUp, Clock } from 'lucide-react';
+import { Database, FileText, Printer, Clock, BarChart3 } from 'lucide-react';
 import jsPDF from 'jspdf';
 
 interface ProjectAnalyticsProps {
@@ -35,7 +35,7 @@ export const ProjectAnalytics: React.FC<ProjectAnalyticsProps> = ({ project }) =
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(project, null, 2));
     const a = document.createElement('a');
     a.href = dataStr;
-    a.download = `burger-project-${project.id}.json`;
+    a.download = `projectflow-${project.id}.json`;
     a.click();
   };
 
@@ -44,7 +44,7 @@ export const ProjectAnalytics: React.FC<ProjectAnalyticsProps> = ({ project }) =
     const dataStr = "data:text/markdown;charset=utf-8," + encodeURIComponent(md);
     const a = document.createElement('a');
     a.href = dataStr;
-    a.download = `burger-project-${project.title.replace(/\s+/g, '-').toLowerCase()}.md`;
+    a.download = `projectflow-${project.title.replace(/\s+/g, '-').toLowerCase()}.md`;
     a.click();
   };
 
@@ -70,35 +70,34 @@ export const ProjectAnalytics: React.FC<ProjectAnalyticsProps> = ({ project }) =
         y += 10;
       });
 
-      doc.save(`burger-project-${project.title.replace(/\s+/g, '-').toLowerCase()}.pdf`);
+      doc.save(`projectflow-${project.title.replace(/\s+/g, '-').toLowerCase()}.pdf`);
       setExporting(null);
     }, 500);
   };
 
   return (
-    <div className="flex flex-col gap-12 mt-12 mb-24 relative">
-      <div className="absolute -left-8 top-0 w-4 h-full bg-neutral-900 opacity-20 pointer-events-none" />
-      
-      {/* Brutalist Header */}
-      <div className="flex items-end justify-between border-b-4 border-meat pb-4">
-        <h2 className="text-6xl md:text-8xl font-black tracking-tighter text-meat uppercase leading-[0.8]">
-          Data<br/><span className="text-lettuce">&</span> Flow
+    <div className="flex flex-col gap-6 mt-8">
+      <div className="flex items-center gap-4 border-b border-border-light dark:border-border-dark pb-4">
+         <div className="bg-primary/10 text-primary p-2 rounded-lg">
+            <BarChart3 size={24} />
+         </div>
+        <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+          Data & Insights
         </h2>
-        <TrendingUp size={48} className="text-tomato mb-2" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Analytics Section */}
-        <div className="bg-bun-100 border-4 border-meat p-8 shadow-[8px_8px_0px_0px_#450101] relative overflow-hidden group">
-          <div className="absolute -right-12 -top-12 w-48 h-48 bg-bun-300 rounded-full blur-3xl opacity-50 group-hover:bg-tomato-100 transition-colors" />
+        <div className="card p-6 flex flex-col gap-6 relative overflow-hidden group">
+          <div className="absolute -right-12 -top-12 w-48 h-48 bg-primary/10 rounded-full blur-3xl opacity-50 transition-colors pointer-events-none" />
           
-          <h3 className="text-2xl font-black uppercase tracking-widest text-meat mb-8 flex items-center gap-3">
-            <Clock className="text-tomato" /> History (Mins)
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <Clock className="text-primary" size={18} /> Focus History (Mins)
           </h3>
           
           {chartData.length > 0 ? (
-            <div className="flex items-end gap-3 h-48 mt-8 border-b-2 border-meat/20 pb-2">
+            <div className="flex items-end gap-3 h-48 mt-4 border-b border-border-light dark:border-border-dark pb-2 z-10">
               {chartData.map((d, i) => {
                 const height = (d.duration / maxDuration) * 100;
                 return (
@@ -107,13 +106,13 @@ export const ProjectAnalytics: React.FC<ProjectAnalyticsProps> = ({ project }) =
                       initial={{ height: 0 }}
                       whileInView={{ height: `${height}%` }}
                       transition={{ type: 'spring', bounce: 0.4, delay: i * 0.1 }}
-                      className="w-full bg-lettuce border-2 border-meat relative shadow-[2px_2px_0px_0px_#450101] hover:bg-tomato transition-colors"
+                      className="w-full bg-primary/80 relative rounded-t-sm hover:bg-primary transition-colors"
                     >
-                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-meat text-bun-50 text-[10px] font-bold px-2 py-1 rounded-sm opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap z-10">
-                        {d.duration} mins
+                      <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white dark:bg-white dark:text-gray-900 text-xs font-bold px-2 py-1 rounded shadow-sm opacity-0 group-hover/bar:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
+                        {d.duration}m
                       </div>
                     </motion.div>
-                    <span className="text-[9px] font-bold text-meat-300 uppercase rotate-[-45deg] origin-top-left mt-2">
+                    <span className="text-xs font-medium text-text-muted mt-1 truncate max-w-full">
                       {new Date(d.date).toLocaleDateString(undefined, { weekday: 'short' })}
                     </span>
                   </div>
@@ -121,8 +120,8 @@ export const ProjectAnalytics: React.FC<ProjectAnalyticsProps> = ({ project }) =
               })}
             </div>
           ) : (
-            <div className="h-48 flex items-center justify-center text-meat-300 font-bold uppercase tracking-widest text-sm border-2 border-dashed border-meat/20">
-              No Focus Sessions Yet
+            <div className="h-48 flex items-center justify-center text-text-muted text-sm border-2 border-dashed border-border-light dark:border-border-dark rounded-xl">
+              No focus sessions yet
             </div>
           )}
         </div>
@@ -131,38 +130,38 @@ export const ProjectAnalytics: React.FC<ProjectAnalyticsProps> = ({ project }) =
         <div className="flex flex-col gap-4">
           <button
             onClick={handleExportJSON}
-            className="group flex items-center justify-between bg-meat text-bun-50 p-6 border-4 border-meat hover:bg-bun-50 hover:text-meat shadow-[8px_8px_0px_0px_#450101] hover:translate-x-1 hover:translate-y-1 hover:shadow-[4px_4px_0px_0px_#450101] transition-all"
+            className="group flex items-center justify-between bg-surface-light dark:bg-surface-dark p-5 border border-border-light dark:border-border-dark rounded-xl hover:border-primary transition-all shadow-sm"
           >
             <div className="flex flex-col items-start text-left">
-              <span className="text-3xl font-black uppercase tracking-tight">JSON</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">Raw backup schema</span>
+              <span className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">JSON Backup</span>
+              <span className="text-sm font-medium text-text-muted">Raw data schema</span>
             </div>
-            <Database size={32} className="group-hover:scale-110 transition-transform" />
+            <Database size={24} className="text-text-muted group-hover:text-primary transition-colors" />
           </button>
 
           <button
             onClick={handleExportMarkdown}
-            className="group flex items-center justify-between bg-lettuce text-meat-900 p-6 border-4 border-meat hover:bg-bun-50 hover:text-meat shadow-[8px_8px_0px_0px_#450101] hover:translate-x-1 hover:translate-y-1 hover:shadow-[4px_4px_0px_0px_#450101] transition-all"
+            className="group flex items-center justify-between bg-surface-light dark:bg-surface-dark p-5 border border-border-light dark:border-border-dark rounded-xl hover:border-primary transition-all shadow-sm"
           >
             <div className="flex flex-col items-start text-left">
-              <span className="text-3xl font-black uppercase tracking-tight">Markdown</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">Obsidian PARA format</span>
+              <span className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">Markdown</span>
+              <span className="text-sm font-medium text-text-muted">Obsidian PARA format</span>
             </div>
-            <FileText size={32} className="group-hover:scale-110 transition-transform" />
+            <FileText size={24} className="text-text-muted group-hover:text-primary transition-colors" />
           </button>
 
           <button
             onClick={handleExportPDF}
             disabled={exporting === 'pdf'}
-            className="group flex items-center justify-between bg-tomato text-white p-6 border-4 border-meat hover:bg-bun-50 hover:text-meat shadow-[8px_8px_0px_0px_#450101] hover:translate-x-1 hover:translate-y-1 hover:shadow-[4px_4px_0px_0px_#450101] transition-all disabled:opacity-50"
+            className="group flex items-center justify-between bg-surface-light dark:bg-surface-dark p-5 border border-border-light dark:border-border-dark rounded-xl hover:border-primary transition-all shadow-sm disabled:opacity-50"
           >
             <div className="flex flex-col items-start text-left">
-              <span className="text-3xl font-black uppercase tracking-tight">
-                {exporting === 'pdf' ? 'Generating...' : 'PDF Print'}
+              <span className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">
+                {exporting === 'pdf' ? 'Generating...' : 'PDF Report'}
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">Client-ready report</span>
+              <span className="text-sm font-medium text-text-muted">Client-ready summary</span>
             </div>
-            <Printer size={32} className="group-hover:scale-110 transition-transform" />
+            <Printer size={24} className="text-text-muted group-hover:text-primary transition-colors" />
           </button>
         </div>
       </div>

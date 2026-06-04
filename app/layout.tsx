@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
-import { Outfit, DM_Serif_Display } from "next/font/google";
+import { Epilogue } from "next/font/google";
 import "./globals.css";
 
-const outfit = Outfit({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
-
-const dmSerif = DM_Serif_Display({
-  weight: "400",
-  variable: "--font-serif",
+const epilogue = Epilogue({
+  variable: "--font-epilogue",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Burger Method",
-  description: "A methodical approach to deep work.",
+  title: "ProjectFlow",
+  description: "Dashboard layout.",
 };
 
 export default function RootLayout({
@@ -24,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${outfit.variable} ${dmSerif.variable} font-sans antialiased text-meat-900 bg-bun-50 dark:text-bun-50 dark:bg-meat-900`}>
+    <html lang="en" className="dark">
+      <body className={`${epilogue.variable} font-sans`}>
         {children}
       </body>
     </html>

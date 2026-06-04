@@ -4,7 +4,7 @@ import React, { useState, use } from 'react';
 import { useProjectStore } from '@/lib/project-store';
 import { GoalManager } from '@/components/goals/GoalManager';
 import { ProjectAnalytics } from '@/components/explorer/ProjectAnalytics';
-import { ArrowLeft, Trash2, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Trash2, AlertTriangle, LayoutGrid, CheckSquare, FolderOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -21,10 +21,10 @@ function FieldSection({ label, value }: ContextField) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
+      <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
         {label}
       </span>
-      <p className="text-sm text-neutral-300 leading-relaxed whitespace-pre-wrap">
+      <p className="text-sm text-gray-900 dark:text-white leading-relaxed whitespace-pre-wrap font-medium">
         {display}
       </p>
     </div>
@@ -45,13 +45,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
   if (!project) {
     return (
-      <main className="min-h-dvh bg-background text-foreground flex flex-col items-center justify-center gap-6 p-8">
-        <h1 className="text-5xl font-bold text-white">404</h1>
-        <p className="text-neutral-500 text-sm">Project not found.</p>
+      <main className="min-h-dvh bg-background-light dark:bg-background-dark text-gray-900 dark:text-white flex flex-col items-center justify-center gap-6 p-8">
+        <h1 className="text-5xl font-black text-gray-900 dark:text-white">404</h1>
+        <p className="text-text-muted text-sm font-medium">Project not found.</p>
         <Link
           href="/"
           id="not-found-back"
-          className="flex items-center gap-2 text-neutral-500 hover:text-white transition-all text-sm"
+          className="flex items-center gap-2 text-text-muted hover:text-primary transition-all text-sm font-bold"
         >
           <ArrowLeft size={16} />
           Back to Dashboard
@@ -61,128 +61,153 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   }
 
   const contextFields: ContextField[] = [
-    { label: 'Qué', value: project.context_que },
-    { label: 'Por qué', value: project.context_porque },
-    { label: 'Problem', value: project.problem },
-    { label: 'Scope (What NOT to do)', value: project.scope_no_do },
+    { label: 'What to build', value: project.context_que },
+    { label: 'Why does it matter', value: project.context_porque },
+    { label: 'Core Problem', value: project.problem },
+    { label: 'Out of Scope', value: project.scope_no_do },
     { label: 'Definition of Done', value: project.definition_of_done },
     { label: 'Tools', value: project.tools },
     { label: 'Next Action', value: project.next_action },
   ];
 
   return (
-    <motion.main
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="min-h-dvh bg-background text-foreground p-8 md:p-20 max-w-4xl mx-auto flex flex-col gap-12"
-    >
-      {/* Back link */}
-      <Link
-        href="/"
-        id="detail-back"
-        className="flex items-center gap-2 text-neutral-500 hover:text-white transition-all text-sm w-fit group"
-      >
-        <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />
-        Dashboard
-      </Link>
-
-      {/* Title */}
-      <header className="flex flex-col gap-2 border-b border-border pb-10">
-        <h1 className="text-5xl md:text-7xl font-bold leading-none tracking-tight text-white">
-          {project.title}<span className="text-white/20">.</span>
-        </h1>
-        <p className="text-neutral-500 text-sm font-medium">
-          Created {new Date(project.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </p>
-      </header>
-
-      {/* Context / Bun */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center gap-4">
-          <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
-            Project Context
-          </h2>
-          <div className="h-px flex-1 bg-border" />
+    <div className="flex h-screen w-full flex-row overflow-hidden bg-background-light dark:bg-background-dark">
+      
+      {/* Side Navigation (Simplified for detail view) */}
+      <aside className="hidden lg:flex w-72 flex-col border-r border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark p-6 h-full justify-between z-10 shrink-0">
+        <div className="flex flex-col gap-8">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="bg-primary aspect-square rounded-lg size-10 flex items-center justify-center text-background-dark">
+              <LayoutGrid size={24} />
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">ProjectFlow</h1>
+          </Link>
+          
+          <nav className="flex flex-col gap-2">
+            <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-text-muted hover:text-gray-900 dark:hover:text-white transition-colors font-medium">
+              <ArrowLeft size={20} /> Back to Dashboard
+            </Link>
+            <div className="my-4 h-px bg-border-light dark:border-border-dark" />
+            <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 text-primary font-medium">
+              <FolderOpen size={20} /> Project Details
+            </div>
+          </nav>
         </div>
+      </aside>
 
-        <div className="card p-8 flex flex-col gap-6">
-          {contextFields.map((field) => (
-            <FieldSection key={field.label} label={field.label} value={field.value} />
-          ))}
-
-          {contextFields.every((f) => !f.value || (Array.isArray(f.value) && f.value.length === 0)) && (
-            <p className="text-neutral-600 text-sm italic">No context fields defined.</p>
-          )}
-        </div>
-      </section>
-
-      {/* Goals */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center gap-4">
-          <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
-            Milestones
-          </h2>
-          <div className="h-px flex-1 bg-border" />
-        </div>
-
-        <GoalManager project={project} />
-      </section>
-
-      {/* Analytics & Export */}
-      <ProjectAnalytics project={project} />
-
-      {/* Danger zone */}
-      <section className="flex flex-col gap-3 pt-4 border-t border-border">
-        <h2 className="text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-500">
-          Danger Zone
-        </h2>
-
-        {!showDeleteConfirm ? (
-          <button
-            id="detail-delete-toggle"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="flex items-center gap-2 bg-red-950/50 border border-red-900/50 text-red-400 hover:bg-red-900/30 px-4 py-2.5 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all active:scale-[0.98] w-fit"
+      <main className="flex-1 flex flex-col h-full overflow-y-auto relative">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="p-8 md:p-12 lg:p-16 max-w-5xl mx-auto w-full flex flex-col gap-12"
+        >
+          {/* Mobile Back link */}
+          <Link
+            href="/"
+            className="lg:hidden flex items-center gap-2 text-text-muted hover:text-gray-900 dark:hover:text-white transition-colors text-sm w-fit font-medium"
           >
-            <Trash2 size={14} />
-            Delete Project
-          </button>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="card p-6 border-red-900/50 flex flex-col gap-4"
-          >
-            <div className="flex items-start gap-3">
-              <AlertTriangle size={20} className="text-red-400 shrink-0 mt-0.5" />
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-bold text-red-400">Delete this project?</span>
-                <span className="text-neutral-500 text-xs">
-                  This will permanently remove "{project.title}" and all its goals and sessions. This action cannot be undone.
-                </span>
+            <ArrowLeft size={16} />
+            Dashboard
+          </Link>
+
+          {/* Title */}
+          <header className="flex flex-col gap-4 border-b border-border-light dark:border-border-dark pb-8">
+            <div className="flex flex-col gap-2">
+              <h1 className="text-4xl md:text-6xl font-black leading-tight tracking-tight text-gray-900 dark:text-white">
+                {project.title}
+              </h1>
+              <div className="flex items-center gap-3 text-text-muted text-sm font-medium">
+                <span className="flex items-center gap-1.5"><FolderOpen size={16} /> Created {new Date(project.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
               </div>
             </div>
+          </header>
 
-            <div className="flex items-center gap-2 pl-8">
-              <button
-                id="detail-delete-cancel"
-                onClick={() => setShowDeleteConfirm(false)}
-                className="px-4 py-2 rounded-sm text-[10px] font-bold uppercase tracking-widest text-neutral-500 hover:text-white border border-neutral-800 hover:border-white/20 transition-all"
-              >
-                Cancel
-              </button>
-              <button
-                id="detail-delete-confirm"
-                onClick={handleDelete}
-                className="flex items-center gap-2 bg-red-950 border border-red-900/50 text-red-400 hover:bg-red-900/40 px-4 py-2 rounded-sm text-[10px] font-bold uppercase tracking-widest transition-all active:scale-[0.98]"
-              >
-                <Trash2 size={12} />
-                Confirm Delete
-              </button>
+          {/* Context */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-4 border-b border-border-light dark:border-border-dark pb-3">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                Project Context
+              </h2>
             </div>
-          </motion.div>
-        )}
-      </section>
-    </motion.main>
+
+            <div className="card p-8 flex flex-col gap-8 bg-surface-light dark:bg-[#2a2721] border-border-light dark:border-[#3e382e]">
+              {contextFields.map((field) => (
+                <FieldSection key={field.label} label={field.label} value={field.value} />
+              ))}
+
+              {contextFields.every((f) => !f.value || (Array.isArray(f.value) && f.value.length === 0)) && (
+                <p className="text-text-muted text-sm italic font-medium">No context fields defined.</p>
+              )}
+            </div>
+          </section>
+
+          {/* Goals */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-4 border-b border-border-light dark:border-border-dark pb-3">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <CheckSquare size={20} className="text-primary" /> Milestones & Tasks
+              </h2>
+            </div>
+
+            <GoalManager project={project} />
+          </section>
+
+          {/* Analytics & Export */}
+          <ProjectAnalytics project={project} />
+
+          {/* Danger zone */}
+          <section className="flex flex-col gap-4 pt-8 border-t border-border-light dark:border-border-dark mt-8">
+            <h2 className="text-sm font-bold text-red-500 flex items-center gap-2">
+               <AlertTriangle size={18} /> Danger Zone
+            </h2>
+
+            {!showDeleteConfirm ? (
+              <button
+                onClick={() => setShowDeleteConfirm(true)}
+                className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white px-5 py-3 rounded-lg text-sm font-bold transition-all active:scale-[0.98] w-fit"
+              >
+                <Trash2 size={16} />
+                Delete Project
+              </button>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-500/5 border border-red-500/20 p-6 rounded-xl flex flex-col gap-5"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="bg-red-500/10 p-2 rounded-lg text-red-500 shrink-0 mt-0.5">
+                     <AlertTriangle size={24} />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-base font-bold text-red-500">Permanently delete this project?</span>
+                    <span className="text-text-muted text-sm font-medium">
+                      This will remove "{project.title}" and all its milestones, tasks, and focus sessions. This action cannot be undone.
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 pl-14">
+                  <button
+                    onClick={() => setShowDeleteConfirm(false)}
+                    className="px-5 py-2.5 rounded-lg text-sm font-bold text-text-muted hover:text-gray-900 dark:hover:text-white bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark transition-all"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleDelete}
+                    className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-all active:scale-[0.98] shadow-sm shadow-red-500/20"
+                  >
+                    <Trash2 size={16} />
+                    Confirm Delete
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </section>
+        </motion.div>
+      </main>
+    </div>
   );
 }

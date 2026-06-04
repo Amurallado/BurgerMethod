@@ -1,92 +1,58 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui;
-  --font-serif: var(--font-serif), ui-serif, Georgia;
-  --radius-sm: 4px;
-  --radius-card: 8px;
+  --font-sans: var(--font-epilogue), ui-sans-serif, system-ui;
+  --font-display: var(--font-epilogue), ui-sans-serif, system-ui;
 }
 
 :root {
-  /* Bun (Neutral/Primary) */
-  --color-bun-50: #f5ecde;
-  --color-bun-100: #f0e4c8;
-  --color-bun-300: #e8d89a;
-  --color-bun: #e5cb7a;
-  --color-bun-600: #d9bb5a;
-  --color-bun-800: #c49840;
-  --color-bun-900: #8b6f2a;
-
-  /* Lettuce (Success/Positive) */
-  --color-lettuce-50: #e8f7d9;
-  --color-lettuce-100: #cef0a8;
-  --color-lettuce-300: #7bdc44;
-  --color-lettuce: #32c704;
-  --color-lettuce-600: #29a503;
-  --color-lettuce-800: #1d7a02;
-  --color-lettuce-900: #125002;
-
-  /* Tomato (Error/Attention) */
-  --color-tomato-50: #fde6e0;
-  --color-tomato-100: #fac4b8;
-  --color-tomato-300: #f47060;
-  --color-tomato: #ec3521;
-  --color-tomato-600: #d43019;
-  --color-tomato-800: #a1210f;
-  --color-tomato-900: #6b1609;
-
-  /* Meat (Emphasis/Text) */
-  --color-meat-50: #f5e8e8;
-  --color-meat-100: #e8caca;
-  --color-meat-300: #b85c5c;
-  --color-meat: #450101;
-  --color-meat-700: #3a0101;
-  --color-meat-900: #2a0000;
-
-  /* Semantic Light */
-  --color-text-primary: var(--color-meat);
-  --color-text-secondary: var(--color-meat-300);
-  --color-background: #ffffff;
-  --color-foreground: var(--color-meat);
-  --color-border: var(--color-bun-600);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text-primary: var(--color-bun-50);
-    --color-text-secondary: var(--color-bun-300);
-    --color-background: var(--color-meat-900);
-    --color-foreground: var(--color-bun-50);
-    --color-border: var(--color-bun-900);
-  }
+  --color-primary: #D0BB95;
+  --color-primary-darker: #a89574;
+  --color-background-light: #f7f7f6;
+  --color-background-dark: #1d1a15;
+  --color-surface-light: #ffffff;
+  --color-surface-dark: #2a2721;
+  --color-border-light: #e5e7eb;
+  --color-border-dark: #3e382e;
+  --color-text-muted: #bab1a1;
 }
 
 @layer base {
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--color-background-light);
+    color: #0f172a;
     @apply antialiased min-h-dvh;
   }
   
+  .dark body {
+    background-color: var(--color-background-dark);
+    color: #ffffff;
+  }
+
   ::selection {
-    background-color: var(--color-lettuce);
-    color: var(--color-meat-900);
+    background-color: var(--color-primary);
+    color: var(--color-background-dark);
   }
   
-  h1, h2, h3, h4 {
-    @apply tracking-tight font-bold text-balance font-serif text-current;
+  /* Custom scrollbar for dark mode feeling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-background-dark);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-dark);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
   }
 }
 
 .card {
-  border: 1px solid var(--color-border);
-  background-color: var(--color-bun-100);
-  border-radius: var(--radius-card);
-  @apply overflow-hidden transition-all duration-200;
-}
-
-.dark .card {
-  background-color: var(--color-meat-700);
+  @apply bg-surface-light dark:bg-surface-dark border border-gray-100 dark:border-border-dark rounded-xl shadow-sm overflow-hidden transition-all duration-200;
 }
 
 * {
