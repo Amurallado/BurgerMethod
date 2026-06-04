@@ -27,6 +27,13 @@ export type ProjectData = {
   next_action: string;
 };
 
+export interface Task {
+  id: string;
+  label: string;
+  completed: boolean;
+  created_at: string;
+}
+
 export interface SmartGoal {
   id: string;
   project_id: string;
@@ -37,6 +44,8 @@ export interface SmartGoal {
   t?: string;
   status: 'pending' | 'completed' | 'in_progress';
   created_at: string;
+  completed_at?: string;
+  tasks: Task[];
 }
 
 export interface FocusSession {
