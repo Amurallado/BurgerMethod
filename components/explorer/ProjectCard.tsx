@@ -78,6 +78,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
             </div>
             
             <div className="flex items-center gap-1">
+              {/* Task progress badge */}
+              {goal.tasks && goal.tasks.length > 0 && (
+                <span className="px-2 py-1 text-[9px] font-bold text-meat-300 bg-bun-50 rounded-sm border border-bun-300">
+                  {goal.tasks.filter(t => t.completed).length}/{goal.tasks.length} tasks
+                </span>
+              )}
+
               <button
                 onClick={() => handleTodoistExport(goal)}
                 className="p-2 rounded-sm text-meat-300 hover:text-meat transition-all"
