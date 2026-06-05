@@ -8,7 +8,7 @@ import { SmartGoal } from '@/lib/types';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const FocusTimer: React.FC = () => {
-  const { seconds, isActive, activeGoalId, mode, tick, pause, start, reset, pomodoroMinutes, breakMinutes, setPomodoroMinutes, setBreakMinutes } = useTimerStore();
+  const { seconds, isActive, activeGoalId, mode, tick, pause, start, reset, pomodoroMinutes, breakMinutes, setPomodoroMinutes, setBreakMinutes, setMode } = useTimerStore();
   const [goal, setGoal] = useState<SmartGoal | null>(null);
   const [isReflecting, setIsReflecting] = useState(false);
   const [resumeSuggestion, setResumeSuggestion] = useState<string | null>(null);
@@ -26,6 +26,17 @@ export const FocusTimer: React.FC = () => {
     }
     return () => clearInterval(interval);
   }, [isActive, isReflecting, tick]);
+
+  useEffect(() => {
+    if (seconds === 0 && !isActive && activeGoalId) {
+      if (mode === 'pomodoro') {
+        useProjectStore.getState().addSession(activeGoalId, pomodoroMinutes * 60);
+        setMode('break');
+      } else {
+        setMode('pomodoro');
+      }
+    }
+  }, [seconds, isActive, mode, activeGoalId, pomodoroMinutes, setMode]);
 
   useEffect(() => {
     if (activeGoalId) {
@@ -81,7 +92,7 @@ export const FocusTimer: React.FC = () => {
 
       <button 
         onClick={reset}
-        className="absolute top-8 right-8 p-3 rounded-full bg-surface-dark border border-border-dark hover:border-primary text-text-muted hover:text-white transition-all z-10 shadow-sm"
+        className="absolute top-8 right-8 p-3 rounded-full bg-surface-dark hover:bg-black/20 text-text-muted hover:text-white transition-all z-10 shadow-sm"
       >
         <X size={20} />
       </button>
@@ -106,7 +117,7 @@ export const FocusTimer: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="flex flex-col items-center gap-8 w-full max-w-md"
               >
-                <div className="p-8 bg-surface-dark border border-primary/30 rounded-xl text-center w-full shadow-lg shadow-primary/5">
+                <div className="p-8 bg-surface-dark rounded-xl text-center w-full shadow-lg shadow-primary/5">
                   <p className="text-white font-bold text-lg">{resumeSuggestion}</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 w-full">
@@ -118,7 +129,7 @@ export const FocusTimer: React.FC = () => {
                   </button>
                   <button 
                     onClick={() => setIsReflecting(false)}
-                    className="flex-1 bg-surface-dark hover:bg-border-dark border border-border-dark py-4 rounded-lg font-bold text-white transition-all"
+                    className="flex-1 bg-surface-dark hover:bg-black/20 py-4 rounded-xl font-bold text-white transition-all"
                   >
                     Continue Anyhow
                   </button>
@@ -130,7 +141,7 @@ export const FocusTimer: React.FC = () => {
                   <button
                     key={i}
                     onClick={() => handleReflectionSelect(opt.label)}
-                    className="flex flex-col gap-6 p-6 bg-surface-dark border border-border-dark rounded-xl hover:border-primary transition-all text-left group shadow-sm"
+                    className="flex flex-col gap-6 p-6 bg-surface-dark rounded-2xl hover:bg-black/20 transition-all text-left group shadow-sm"
                   >
                     <div className="text-primary group-hover:scale-110 transition-transform">{opt.icon}</div>
                     <div>
@@ -161,8 +172,8 @@ export const FocusTimer: React.FC = () => {
             className="flex flex-col items-center gap-16 z-10 w-full"
           >
             <div className="flex flex-col items-center gap-6 text-center">
-              <span className="bg-surface-dark border border-border-dark text-primary px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shadow-sm">
-                {mode === 'pomodoro' ? 'Focus Session' : 'Rest Session'}
+              <span className="bg-surface-dark text-primary px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shadow-sm">
+                {mode === 'pomodoro' ? '🍅 Tomato Session' : 'Rest Session'}
               </span>
               <h2 className="text-3xl md:text-5xl font-black max-w-3xl tracking-tight leading-tight text-white">
                 {goal?.s || 'Thinking...'}
@@ -170,18 +181,18 @@ export const FocusTimer: React.FC = () => {
 
               {/* Next task suggestion */}
               {nextTask && (
-                <div className="flex flex-col sm:flex-row items-center gap-4 px-6 py-4 bg-surface-dark border border-border-dark rounded-xl mt-2 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-center gap-4 px-6 py-4 bg-surface-dark rounded-xl mt-2 shadow-sm">
                   <span className="text-text-muted text-sm font-medium">Up next: <span className="text-white ml-1">{nextTask.label}</span></span>
                   <button
                     onClick={() => useProjectStore.getState().toggleTask(activeGoalId, nextTask.id)}
-                    className="flex items-center gap-1.5 bg-background-dark border border-border-dark text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-primary/20 hover:text-primary hover:border-primary/50 transition-all"
+                    className="flex items-center gap-1.5 bg-background-dark text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-primary/20 hover:text-primary transition-all"
                   >
                     <Check size={14} /> Mark Done
                   </button>
                 </div>
               )}
               {!nextTask && pendingTasks.length === 0 && goal?.tasks?.length > 0 && (
-                <div className="px-6 py-3 bg-green-500/10 border border-green-500/30 rounded-xl text-green-400 font-bold mt-2 shadow-sm">
+                <div className="px-6 py-3 bg-green-500/10 rounded-xl text-green-400 font-bold mt-2 shadow-sm">
                   All tasks complete! 🎉
                 </div>
               )}
@@ -196,7 +207,7 @@ export const FocusTimer: React.FC = () => {
                 {isActive ? (
                   <button 
                     onClick={handlePauseRequest}
-                    className="size-20 flex items-center justify-center rounded-full bg-surface-dark border border-border-dark text-text-muted hover:text-white hover:border-white transition-all active:scale-[0.98] shadow-lg"
+                    className="size-20 flex items-center justify-center rounded-full bg-surface-dark text-text-muted hover:text-white transition-all active:scale-[0.98] shadow-lg"
                   >
                     <Pause size={32} />
                   </button>
@@ -220,7 +231,7 @@ export const FocusTimer: React.FC = () => {
             </div>
 
             {/* Duration controls */}
-            <div className="flex flex-col sm:flex-row gap-6 mt-4 p-6 bg-surface-dark border border-border-dark rounded-2xl shadow-sm">
+            <div className="flex flex-col sm:flex-row gap-6 mt-4 p-6 bg-surface-dark rounded-3xl shadow-sm">
               <div className="flex items-center justify-between sm:justify-center gap-4">
                 <span className="text-xs font-bold uppercase tracking-widest text-text-muted w-16 text-left sm:text-right">Focus</span>
                 <div className="flex items-center gap-3">

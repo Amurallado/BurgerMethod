@@ -8,7 +8,7 @@ const epilogue = Epilogue({
 });
 
 export const metadata: Metadata = {
-  title: "ProjectFlow",
+  title: "Burger Method",
   description: "Dashboard layout.",
 };
 

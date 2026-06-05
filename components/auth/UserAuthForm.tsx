@@ -29,13 +29,17 @@ export const UserAuthForm: React.FC = () => {
   };
 
   return (
-    <div className="card p-12 max-w-md w-full mx-auto flex flex-col gap-8 items-center bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark">
+    <div className="card p-12 max-w-md w-full mx-auto flex flex-col gap-8 items-center bg-surface-light dark:bg-[#1a1814] shadow-sm rounded-3xl">
       <div className="bg-primary size-16 rounded-xl flex items-center justify-center text-background-dark mb-2">
-         <LayoutGrid size={32} />
+         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 10C4 6.68629 8 4 12 4C16 4 20 6.68629 20 10H4Z" />
+            <rect x="2" y="12" width="20" height="3" rx="1.5" />
+            <path d="M4 17C4 19.2091 6 21 12 21C18 21 20 19.2091 20 17H4Z" />
+         </svg>
       </div>
       <div className="flex flex-col gap-2 text-center w-full">
         <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-          Welcome to ProjectFlow
+          Welcome to Burger Method
         </h2>
         <p className="text-text-muted text-sm font-medium">
           Enter your name to start managing your projects.
@@ -51,7 +55,7 @@ export const UserAuthForm: React.FC = () => {
               type="text"
               placeholder="e.g., Alex Morgan"
               required
-              className="w-full bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg pl-11 pr-4 py-3 text-gray-900 dark:text-white outline-none focus:border-primary transition-all text-sm placeholder:text-text-muted focus:ring-1 focus:ring-primary/20"
+              className="w-full bg-black/5 dark:bg-white/5 rounded-xl pl-11 pr-4 py-3 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition-all text-sm placeholder:text-text-muted"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />

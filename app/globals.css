@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@config "../tailwind.config.ts";
 @theme {
   --font-sans: var(--font-epilogue), ui-sans-serif, system-ui;
   --font-display: var(--font-epilogue), ui-sans-serif, system-ui;
@@ -52,7 +52,7 @@
 }
 
 .card {
-  @apply bg-surface-light dark:bg-surface-dark border border-gray-100 dark:border-border-dark rounded-xl shadow-sm overflow-hidden transition-all duration-200;
+  @apply bg-surface-light dark:bg-[#1a1814] rounded-2xl shadow-sm overflow-hidden transition-all duration-200;
 }
 
 * {

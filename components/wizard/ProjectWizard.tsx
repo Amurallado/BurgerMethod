@@ -149,13 +149,13 @@ export default function ProjectWizard() {
               <div
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold transition-all",
-                  step >= i ? "bg-primary text-background-dark shadow-md" : "bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark text-text-muted"
+                  step >= i ? "bg-primary text-background-dark shadow-md" : "bg-black/5 dark:bg-white/5 text-text-muted"
                 )}
               >
                 {step > i ? <Check size={16} /> : i}
               </div>
               {i < 4 && (
-                <div className={cn("mx-2 h-0.5 w-10 transition-colors", step > i ? "bg-primary" : "bg-border-light dark:bg-border-dark")} />
+                <div className={cn("mx-2 h-0.5 w-10 transition-colors", step > i ? "bg-primary" : "bg-black/10 dark:bg-white/10")} />
               )}
             </div>
           ))}
@@ -171,14 +171,16 @@ export default function ProjectWizard() {
               transition={{ duration: 0.2 }}
               className="space-y-10"
             >
-              <div className="flex flex-col md:flex-row justify-between items-start gap-6 border-b border-border-light dark:border-border-dark pb-6">
+              <div className="flex flex-col md:flex-row justify-between items-start gap-6 pb-6">
                 <div className="max-w-md">
-                  <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">The Foundation</h2>
-                  <p className="mt-1 text-text-muted text-sm font-medium">Define the scope and intent of your vision.</p>
+                  <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-3">
+                     <span className="text-4xl">🍞</span> The Bun
+                  </h2>
+                  <p className="mt-2 text-text-muted text-sm font-medium">Foundation: Define the scope and intent of your vision.</p>
                 </div>
                 <button
                   onClick={() => setShowImport(!showImport)}
-                  className="flex items-center gap-2 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-2 rounded-lg text-xs font-bold text-text-muted hover:text-gray-900 dark:hover:text-white hover:border-primary/50 transition-all"
+                  className="flex items-center gap-2 bg-black/5 dark:bg-white/5 px-4 py-2 rounded-lg text-xs font-bold text-text-muted hover:text-gray-900 dark:hover:text-white transition-all"
                 >
                   <Sparkles size={14} className="text-primary" /> {showImport ? 'Cancel' : 'Import Obsidian'}
                 </button>
@@ -188,7 +190,7 @@ export default function ProjectWizard() {
                 <div className="space-y-4">
                   <textarea
                     placeholder="Paste Obsidian Markdown..."
-                    className="w-full h-48 rounded-lg bg-background-light dark:bg-background-dark p-6 text-sm text-gray-900 dark:text-white outline-none border border-border-light dark:border-border-dark focus:border-primary transition-all font-mono focus:ring-1 focus:ring-primary/20"
+                    className="w-full h-48 rounded-lg bg-black/5 dark:bg-white/5 p-6 text-sm text-gray-900 dark:text-white outline-none transition-all font-mono focus:ring-1 focus:ring-primary/20"
                     value={importText}
                     onChange={(e) => setImportText(e.target.value)}
                   />
@@ -198,8 +200,8 @@ export default function ProjectWizard() {
                     className={cn(
                       "w-full font-bold py-3.5 rounded-lg transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50",
                       importStatus === "success" ? "bg-green-500 text-white" :
-                      importStatus === "error" ? "bg-red-500/10 text-red-500 border border-red-500/20" :
-                      "bg-primary hover:bg-primary-darker text-background-dark shadow-sm shadow-primary/20"
+                      importStatus === "error" ? "bg-red-500/10 text-red-500" :
+                      "bg-primary text-background-dark shadow-sm shadow-primary/20"
                     )}
                   >
                     {importStatus === "success" ? <><Check size={16} /> Imported</> :
@@ -214,7 +216,7 @@ export default function ProjectWizard() {
                     <input
                       type="text"
                       placeholder="e.g., Digital Forest"
-                      className="w-full text-2xl font-bold tracking-tight bg-transparent border-b-2 border-border-light dark:border-border-dark focus:border-primary outline-none pb-2 transition-colors text-gray-900 dark:text-white placeholder:text-text-muted/50"
+                      className="w-full text-2xl font-bold tracking-tight bg-transparent border-b-2 border-black/10 dark:border-white/10 focus:border-primary outline-none pb-2 transition-colors text-gray-900 dark:text-white placeholder:text-text-muted/50"
                       value={project.title}
                       onChange={(e) => setProject({ ...project, title: e.target.value })}
                     />
@@ -224,7 +226,7 @@ export default function ProjectWizard() {
                     <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">What do I want to build?</label>
                     <input
                       type="text"
-                      className="w-full rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
+                      className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:ring-1 focus:ring-primary/20 transition-all"
                       value={project.context_que}
                       onChange={(e) => setProject({ ...project, context_que: e.target.value })}
                     />
@@ -233,7 +235,7 @@ export default function ProjectWizard() {
                     <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">Why does it matter now?</label>
                     <input
                       type="text"
-                      className="w-full rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
+                      className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:ring-1 focus:ring-primary/20 transition-all"
                       value={project.context_porque}
                       onChange={(e) => setProject({ ...project, context_porque: e.target.value })}
                     />
@@ -241,7 +243,7 @@ export default function ProjectWizard() {
                   <div className="md:col-span-2 space-y-1.5">
                     <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">Core problem solved</label>
                     <textarea
-                      className="w-full rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all min-h-[100px] resize-y"
+                      className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:ring-1 focus:ring-primary/20 transition-all min-h-[100px] resize-y"
                       value={project.problem}
                       onChange={(e) => setProject({ ...project, problem: e.target.value })}
                     />
@@ -249,7 +251,7 @@ export default function ProjectWizard() {
                 </div>
               )}
 
-              <div className="flex justify-end pt-6 border-t border-border-light dark:border-border-dark">
+              <div className="flex justify-end pt-6">
                 <button
                   onClick={nextStep}
                   disabled={!project.title}
@@ -270,9 +272,11 @@ export default function ProjectWizard() {
               transition={{ duration: 0.2 }}
               className="space-y-10"
             >
-              <div className="flex flex-col gap-1 border-b border-border-light dark:border-border-dark pb-6">
-                <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">Strategy</h2>
-                <p className="text-text-muted text-sm font-medium">Define scope and constraints to focus your efforts.</p>
+              <div className="flex flex-col gap-2 pb-6">
+                <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-3">
+                  <span className="text-4xl">🧀</span> The Cheese
+                </h2>
+                <p className="text-text-muted text-sm font-medium">Strategy: Define scope and constraints to focus your efforts.</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -280,7 +284,7 @@ export default function ProjectWizard() {
                   <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">What will I NOT do?</label>
                   <textarea
                     placeholder="Avoid side features, keep it simple..."
-                    className="w-full rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all min-h-[100px] resize-y placeholder:text-text-muted/50"
+                    className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:ring-1 focus:ring-primary/20 transition-all min-h-[100px] resize-y placeholder:text-text-muted/50"
                     value={project.scope_no_do}
                     onChange={(e) => setProject({ ...project, scope_no_do: e.target.value })}
                   />
@@ -289,7 +293,7 @@ export default function ProjectWizard() {
                   <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">Definition of Done</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
+                    className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:ring-1 focus:ring-primary/20 transition-all"
                     value={project.definition_of_done}
                     onChange={(e) => setProject({ ...project, definition_of_done: e.target.value })}
                   />
@@ -299,7 +303,7 @@ export default function ProjectWizard() {
                   <input
                     type="text"
                     placeholder="Next.js, Tailwind, Postgres..."
-                    className="w-full rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all placeholder:text-text-muted/50"
+                    className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none focus:ring-1 focus:ring-primary/20 transition-all placeholder:text-text-muted/50"
                     value={toolsInput}
                     onChange={(e) => {
                       setToolsInput(e.target.value);
@@ -309,15 +313,15 @@ export default function ProjectWizard() {
                 </div>
               </div>
 
-              <div className="flex justify-between pt-6 border-t border-border-light dark:border-border-dark">
+              <div className="flex justify-between pt-6">
                 <button onClick={prevStep} className="flex items-center gap-2 text-sm font-bold text-text-muted hover:text-gray-900 dark:hover:text-white transition-colors">
-                  <ChevronLeft size={18} /> Foundation
+                  <ChevronLeft size={18} /> The Bun
                 </button>
                 <button
                   onClick={nextStep}
                   className="flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-darker px-8 py-3 text-sm font-bold text-background-dark transition-all active:scale-[0.98] shadow-sm shadow-primary/20"
                 >
-                  Execution <ChevronRight size={18} />
+                  The Onion <ChevronRight size={18} />
                 </button>
               </div>
             </motion.div>
@@ -332,9 +336,11 @@ export default function ProjectWizard() {
               transition={{ duration: 0.2 }}
               className="space-y-10"
             >
-              <div className="flex flex-col gap-1 border-b border-border-light dark:border-border-dark pb-6">
-                <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">Execution</h2>
-                <p className="text-text-muted text-sm font-medium">Break the vision into actionable micro-steps.</p>
+              <div className="flex flex-col gap-2 pb-6">
+                <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-3">
+                   <span className="text-4xl">🧅</span> The Onion
+                </h2>
+                <p className="text-text-muted text-sm font-medium">Execution: Break the vision into actionable micro-steps (Layers).</p>
               </div>
 
               <div className="space-y-1.5">
@@ -342,7 +348,7 @@ export default function ProjectWizard() {
                 <input
                   type="text"
                   placeholder="e.g., Init repository"
-                  className="w-full rounded-lg bg-background-light dark:bg-background-dark border-2 border-primary/50 focus:border-primary px-4 py-3 text-gray-900 dark:text-white text-sm outline-none transition-all placeholder:text-text-muted/50 focus:ring-2 focus:ring-primary/20"
+                  className="w-full rounded-lg bg-black/5 dark:bg-white/5 px-4 py-3 text-gray-900 dark:text-white text-sm outline-none transition-all placeholder:text-text-muted/50 focus:ring-2 focus:ring-primary/20"
                   value={project.next_action}
                   onChange={(e) => setProject({ ...project, next_action: e.target.value })}
                 />
@@ -355,7 +361,7 @@ export default function ProjectWizard() {
                     layout
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="relative rounded-lg bg-surface-light dark:bg-[#2a2721] p-6 border border-border-light dark:border-[#3e382e] shadow-sm"
+                    className="relative rounded-2xl bg-black/5 dark:bg-white/5 p-6 shadow-sm"
                   >
                     <button
                       onClick={() => removeGoal(index)}
@@ -368,7 +374,7 @@ export default function ProjectWizard() {
                         <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">Specific Intent</label>
                         <input
                           type="text"
-                          className="w-full text-lg font-bold bg-transparent border-b border-border-light dark:border-border-dark focus:border-primary outline-none pb-1.5 text-gray-900 dark:text-white transition-colors"
+                          className="w-full text-lg font-bold bg-transparent border-b border-transparent focus:border-primary outline-none pb-1.5 text-gray-900 dark:text-white transition-colors"
                           value={goal.s}
                           onChange={(e) => updateGoal(index, "s", e.target.value)}
                           placeholder="What exactly needs to be done?"
@@ -378,7 +384,7 @@ export default function ProjectWizard() {
                         <label className="text-xs font-bold uppercase tracking-wider text-text-muted ml-1">Timeframe</label>
                         <input
                           type="text"
-                          className="w-full bg-background-light dark:bg-background-dark px-3 py-2 rounded-md text-sm outline-none border border-border-light dark:border-border-dark focus:border-primary text-gray-900 dark:text-white transition-all focus:ring-1 focus:ring-primary/20"
+                          className="w-full bg-background-light dark:bg-background-dark px-3 py-2 rounded-md text-sm outline-none border-none bg-black/5 dark:bg-white/5 focus:border-primary text-gray-900 dark:text-white transition-all focus:ring-1 focus:ring-primary/20"
                           value={goal.t}
                           onChange={(e) => updateGoal(index, "t", e.target.value)}
                           placeholder="e.g., Today, Q3, Dec 12"
@@ -391,20 +397,20 @@ export default function ProjectWizard() {
 
               <button
                 onClick={addGoal}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-light dark:border-border-dark py-4 text-sm font-bold text-text-muted hover:border-primary hover:text-primary transition-all bg-background-light/50 dark:bg-background-dark/50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-black/5 dark:bg-white/5 py-4 text-sm font-bold text-text-muted hover:text-primary transition-all hover:bg-black/10 dark:hover:bg-white/10"
               >
-                <Plus size={18} /> Add Milestone
+                <Plus size={18} /> Add Layer
               </button>
 
-              <div className="flex justify-between pt-6 border-t border-border-light dark:border-border-dark">
+              <div className="flex justify-between pt-6">
                 <button onClick={prevStep} className="flex items-center gap-2 text-sm font-bold text-text-muted hover:text-gray-900 dark:hover:text-white transition-colors">
-                  <ChevronLeft size={18} /> Strategy
+                  <ChevronLeft size={18} /> The Cheese
                 </button>
                 <button
                   onClick={nextStep}
                   className="flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-darker px-8 py-3 text-sm font-bold text-background-dark transition-all active:scale-[0.98] shadow-sm shadow-primary/20"
                 >
-                  Review & Save <ChevronRight size={18} />
+                  Serve Burger <ChevronRight size={18} />
                 </button>
               </div>
             </motion.div>
@@ -419,12 +425,14 @@ export default function ProjectWizard() {
               transition={{ duration: 0.2 }}
               className="space-y-10"
             >
-              <div className="text-center space-y-2 border-b border-border-light dark:border-border-dark pb-6">
-                <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">Review</h2>
-                <p className="text-text-muted text-sm font-medium">Preview your plan before saving.</p>
+              <div className="text-center space-y-3 pb-6">
+                <h2 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white flex justify-center items-center gap-3">
+                   🍔 Serve Burger
+                </h2>
+                <p className="text-text-muted text-sm font-medium">Preview your completed Burger Method plan before saving.</p>
               </div>
 
-              <div className="rounded-lg bg-background-light dark:bg-background-dark p-6 text-left font-mono text-xs text-text-muted overflow-x-auto whitespace-pre-wrap border border-border-light dark:border-border-dark max-h-[400px] shadow-inner custom-scrollbar">
+              <div className="rounded-lg bg-background-light dark:bg-background-dark p-6 text-left font-mono text-xs text-text-muted overflow-x-auto whitespace-pre-wrap border-none bg-black/5 dark:bg-white/5 max-h-[400px] shadow-inner custom-scrollbar">
                 {generateObsidianMarkdown(project, goals)}
               </div>
 
@@ -432,7 +440,7 @@ export default function ProjectWizard() {
                 <div className="flex flex-col sm:flex-row gap-4 w-full">
                   <button
                     onClick={handleCopy}
-                    className="sm:w-1/3 flex items-center justify-center gap-2 rounded-lg border border-border-light dark:border-border-dark py-3.5 text-sm font-bold text-text-muted hover:text-gray-900 dark:hover:text-white hover:bg-background-light dark:hover:bg-background-dark transition-all"
+                    className="sm:w-1/3 flex items-center justify-center gap-2 rounded-lg border-none bg-black/5 dark:bg-white/5 py-3.5 text-sm font-bold text-text-muted hover:text-gray-900 dark:hover:text-white hover:bg-background-light dark:hover:bg-background-dark transition-all"
                   >
                     {copied ? <><Check size={18} className="text-green-500" /> Copied</> : <><Sparkles size={18} /> Copy MD</>}
                   </button>
@@ -441,7 +449,7 @@ export default function ProjectWizard() {
                     disabled={loading}
                     className="sm:w-2/3 flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-darker px-8 py-3.5 text-sm font-bold text-background-dark transition-all active:scale-[0.98] disabled:opacity-50 shadow-sm shadow-primary/20"
                   >
-                    {loading ? "Saving..." : "Deploy Project"}
+                    {loading ? "Serving..." : "Serve Project"}
                   </button>
                 </div>
                 <button onClick={prevStep} className="text-sm font-bold text-text-muted hover:text-gray-900 dark:hover:text-white transition-colors">

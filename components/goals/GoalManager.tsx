@@ -11,9 +11,9 @@ interface GoalManagerProps {
 }
 
 const STATUS_COLORS: Record<SmartGoal['status'], string> = {
-  pending: 'bg-border-light dark:bg-border-dark border-border-light dark:border-border-dark',
-  in_progress: 'bg-primary border-primary',
-  completed: 'bg-green-500 border-green-500',
+  pending: 'bg-black/10 dark:bg-white/10',
+  in_progress: 'bg-primary text-background-dark',
+  completed: 'bg-green-500 text-white',
 };
 
 const STATUS_CYCLE: Record<SmartGoal['status'], SmartGoal['status']> = {
@@ -44,7 +44,8 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
   const goals = project.smart_goals || [];
 
   const handleAddGoal = () => {
-    addGoal(project.id, { s: '', m: '', a: '', r: '', t: '' });
+    const newGoal = addGoal(project.id, { s: '', m: '', a: '', r: '', t: '' });
+    setExpandedId(newGoal.id);
   };
 
   const handleStatusCycle = (goal: SmartGoal) => {
@@ -66,7 +67,15 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
   };
 
   const toggleExpand = (goalId: string) => {
-    setExpandedId((prev) => (prev === goalId ? null : goalId));
+    if (expandedId === goalId) {
+      const goal = goals.find(g => g.id === goalId);
+      if (goal && !goal.s.trim()) {
+        deleteGoal(goalId);
+      }
+      setExpandedId(null);
+    } else {
+      setExpandedId(goalId);
+    }
   };
 
   return (
@@ -83,7 +92,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="relative rounded-xl bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark overflow-hidden shadow-sm"
+              className="relative rounded-2xl bg-black/5 dark:bg-white/5 overflow-hidden shadow-sm"
             >
               {/* Header row */}
               <div className="flex items-center gap-3 p-4">
@@ -91,13 +100,13 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                 <button
                   id={`goal-status-${goal.id}`}
                   onClick={() => handleStatusCycle(goal)}
-                  className="flex-shrink-0 group/dot p-1 rounded-full border border-transparent hover:border-border-light dark:hover:border-border-dark transition-all"
+                  className="flex-shrink-0 group/dot p-1 rounded-full transition-all"
                   title={`Status: ${goal.status}`}
                   role="button"
                   aria-label={`Status: ${goal.status}`}
                 >
                   <span
-                    className={`flex items-center justify-center h-4 w-4 rounded-full transition-colors border ${STATUS_COLORS[goal.status]}`}
+                    className={`flex items-center justify-center h-4 w-4 rounded-full transition-colors ${STATUS_COLORS[goal.status]}`}
                   >
                      {goal.status === 'completed' && <Check size={10} className="text-white" />}
                   </span>
@@ -116,7 +125,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                   )}
                   <div className="flex flex-col min-w-0">
                     <span className={`font-bold text-sm tracking-tight truncate ${goal.status === 'completed' ? 'text-text-muted line-through' : 'text-gray-900 dark:text-white'}`}>
-                      {goal.s || 'Untitled Milestone'}
+                      {goal.s || 'Untitled Layer'}
                     </span>
                     <span className="text-text-muted text-[10px] font-bold uppercase tracking-widest">
                       {goal.t || 'No Deadline'}
@@ -145,7 +154,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                     transition={{ duration: 0.15 }}
                     className="overflow-hidden"
                   >
-                    <div className="px-5 pb-5 pt-2 flex flex-col gap-4 border-t border-border-light dark:border-border-dark bg-background-light/50 dark:bg-background-dark/30">
+                    <div className="px-5 pb-5 pt-2 flex flex-col gap-4 bg-black/5 dark:bg-white/5 mt-2 rounded-2xl mx-2 mb-2">
                       {/* Tasks Section */}
                       <div className="mb-2 pt-2">
                         <div className="flex items-center gap-2 mb-3">
@@ -157,7 +166,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
 
                         <div className="space-y-2">
                           {goal.tasks?.map((task) => (
-                            <div key={task.id} className="flex items-center gap-2 p-2 bg-background-light dark:bg-background-dark rounded-lg border border-border-light dark:border-border-dark group">
+                            <div key={task.id} className="flex items-center gap-2 p-2 bg-background-light dark:bg-[#1a1814] rounded-lg group">
                               <label className="flex items-center gap-3 cursor-pointer flex-1 pl-1">
                                 <input
                                   type="checkbox"
@@ -170,7 +179,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                                   type="text"
                                   value={task.label}
                                   onChange={(e) => updateTask(goal.id, task.id, e.target.value)}
-                                  className={`flex-1 bg-transparent text-sm outline-none border-b border-transparent focus:border-primary pb-0.5 ${task.completed ? 'line-through text-text-muted' : 'text-gray-900 dark:text-white'}`}
+                                  className={`flex-1 bg-transparent text-sm outline-none border-b border-transparent pb-0.5 ${task.completed ? 'line-through text-text-muted' : 'text-gray-900 dark:text-white'}`}
                                   disabled={goal.status === 'completed'}
                                 />
                               </label>
@@ -185,23 +194,23 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                           ))}
                           {/* Add Task Input */}
                           <div className="flex gap-2">
-                            <input
-                              type="text"
-                              placeholder="Add task..."
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' && e.currentTarget.value.trim()) {
-                                  addTask(goal.id, e.currentTarget.value.trim());
-                                  e.currentTarget.value = '';
-                                }
-                              }}
-                              className="flex-1 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark px-4 py-2.5 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-primary transition-all placeholder:text-text-muted/50"
-                              disabled={goal.status === 'completed'}
-                            />
+                              <input
+                                type="text"
+                                placeholder="Add task..."
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                                    addTask(goal.id, e.currentTarget.value.trim());
+                                    e.currentTarget.value = '';
+                                  }
+                                }}
+                                className="flex-1 bg-black/5 dark:bg-white/5 px-4 py-2.5 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-text-muted/50"
+                                disabled={goal.status === 'completed'}
+                              />
                           </div>
                         </div>
                       </div>
 
-                      <div className="h-px bg-border-light dark:bg-border-dark my-2" />
+                      <div className="h-px bg-black/10 dark:bg-white/10 my-2" />
 
                       {/* S field — prominent */}
                       <div className="space-y-1.5">
@@ -211,7 +220,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                         <input
                           id={`goal-field-s-${goal.id}`}
                           type="text"
-                          className="w-full text-base font-bold bg-transparent border-b border-border-light dark:border-border-dark focus:border-primary outline-none pb-1.5 text-gray-900 dark:text-white transition-colors"
+                          className="w-full text-base font-bold bg-transparent border-b border-transparent focus:border-primary outline-none pb-1.5 text-gray-900 dark:text-white transition-colors"
                           value={goal.s || ''}
                           onChange={(e) => handleFieldChange(goal.id, 's', e.target.value)}
                         />
@@ -227,7 +236,7 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
                             <input
                               id={`goal-field-${field.key}-${goal.id}`}
                               type="text"
-                              className="w-full bg-background-light dark:bg-background-dark px-3 py-2.5 rounded-lg text-sm outline-none border border-border-light dark:border-border-dark focus:border-primary text-gray-900 dark:text-white transition-colors"
+                              className="w-full bg-background-light dark:bg-[#1a1814] px-3 py-2.5 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/50 text-gray-900 dark:text-white transition-colors"
                               value={goal[field.key] || ''}
                               onChange={(e) => handleFieldChange(goal.id, field.key, e.target.value)}
                             />
@@ -247,9 +256,9 @@ export const GoalManager: React.FC<GoalManagerProps> = ({ project }) => {
       <button
         id="goal-add-btn"
         onClick={handleAddGoal}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border-light dark:border-border-dark py-4 text-sm font-bold text-text-muted hover:border-primary hover:text-primary transition-all active:scale-[0.98] bg-background-light/50 dark:bg-background-dark/50"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-black/5 dark:bg-white/5 py-4 text-sm font-bold text-text-muted hover:bg-black/10 dark:hover:bg-white/10 hover:text-primary transition-all active:scale-[0.98]"
       >
-        <Plus size={18} /> Add Milestone
+        <Plus size={18} /> Add Layer
       </button>
     </div>
   );
